@@ -8,11 +8,11 @@ El archivo `audio.gs` va en el Apps Script de la planilla. La clave nunca va en 
 
 1. **Clave de Gemini:** entra a Google AI Studio (aistudio.google.com) con tu cuenta, ve a *Get API key* y crea una clave. Es gratis.
 2. **Pegar el código:** abre el Apps Script de la planilla, aprieta **+** → *Script*, llámalo `audio` y pega el contenido de `audio.gs`.
-3. **Conectar la acción:** en tu `doPost`, donde se revisa `accion` (junto a `guardarRegistro`) y después de validar el enlace `k`, agrega:
+3. **Conectar la acción:** en `Código.gs`, dentro de `const ACCIONES = {`, agrega una coma al final de la línea de `exportarExcel` y debajo esta línea:
    ```js
-   case 'interpretarAudio': data = interpretarAudio(args[0]); break;
+   interpretarAudio: (k, a) => { usuario_(k); return interpretarAudio(a[0]); }
    ```
-   Ajusta los nombres (`data`, `args`) a como los tengas tú. Lo importante es que pase por la misma validación del enlace que las otras acciones, para que nadie más gaste tu cuota.
+   `usuario_(k)` revisa el enlace personal, igual que las otras acciones, para que nadie más gaste tu cuota.
 4. **Guardar la clave:** ⚙️ *Configuración del proyecto* → *Propiedades del script* → *Agregar propiedad*: `GEMINI_API_KEY` con tu clave. (Opcional: `GEMINI_MODELO` si quieres otro modelo; por defecto usa `gemini-2.5-flash`.)
 5. **Probar la clave:** en el editor elige `probarClaveGemini` y aprieta *Ejecutar*. Acepta el permiso para conectarse a un servicio externo. En el registro debería salir `200` y `OK`.
 6. **Publicar sin cambiar la URL:** *Implementar* → *Administrar implementaciones* → ✏️ → *Versión: Nueva versión* → *Implementar*. Si creas una implementación nueva, la URL cambia y hay que actualizarla en `index.html`.
