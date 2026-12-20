@@ -30,8 +30,7 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
-
+      # El runner de GitHub ya trae el SDK de Android ($ANDROID_HOME); Gradle baja lo que falte.
       - name: Instalar Capacitor
         run: npm ci
 
