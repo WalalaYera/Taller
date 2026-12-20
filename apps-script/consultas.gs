@@ -27,7 +27,7 @@ function consultarAsistente(k, datos) {
   if (!pregunta && !b64) throw new Error('No llegó ninguna pregunta.');
   if (b64 && b64.length * 0.75 > 8 * 1024 * 1024) throw new Error('El audio es muy largo. Graba uno más corto.');
 
-  var tz = tz_();
+  var tz = (typeof tz_ === 'function') ? tz_() : Session.getScriptTimeZone();
   var hoy = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
   var dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   var hoyDia = dias[Number(Utilities.formatDate(new Date(), tz, 'u')) % 7];
