@@ -15,6 +15,8 @@ Solo dentro de la app hay:
 
 ### Descargar el APK
 
+Las versiones publicadas están en **Releases** (por ejemplo `v0.1`), con el `.apk` listo para bajar desde el teléfono. Para publicar una nueva, se sube una etiqueta `vX.Y` y GitHub Actions arma la release sola.
+
 Cada cambio en `main` (y cada PR) compila la app en GitHub Actions:
 
 1. En GitHub, pestaña **Actions** → **APK Android** → la ejecución más reciente con ✓ verde.
