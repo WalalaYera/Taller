@@ -96,6 +96,17 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
 .editing{border-left:5px solid var(--warn)}
 .center{text-align:center;color:var(--muted);padding:28px 8px}
 .search{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:52px}
+/* Solo en la app Android: el script pone la clase "en-app" en <html>. En el navegador nada de esto aparece. */
+.sonido{width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:1.2rem;cursor:pointer}
+.listo{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;background:var(--ok);color:#fff;font-size:3.6rem;display:flex;align-items:center;justify-content:center;z-index:10;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:no-preference){
+  .en-app .btn.rec.on{animation:latido 1.2s ease-out infinite}
+  .en-app .asis-a.nuevo{animation:entra .3s ease-out}
+  .en-app .listo{animation:listo 1s ease-out forwards}
+}
+@keyframes latido{0%{box-shadow:0 0 0 0 rgba(179,51,43,.55)}100%{box-shadow:0 0 0 16px rgba(179,51,43,0)}}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes listo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}35%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -141,6 +152,44 @@ function msgErr(e){return (e&&e.message?e.message:String(e||"Error")).replace(/^
 function jornadaAuto(){return new Date().getHours()<(ST?ST.corte:14)?"Mañana":"Tarde";}
 function trabajo(id){return ST.trabajos.filter(function(t){return t.id===id;})[0];}
 function regsTrabajo(id){return ST.registros.filter(function(r){return r.trabajoId===id;});}
+
+/* ---------- solo en la app Android (Capacitor): sonidos, animaciones, enlace y botón Atrás ----------
+   En el navegador EN_APP es false y todo esto queda apagado: la web funciona igual que siempre. */
+var EN_APP=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform());
+var SONIDO=true, ACTX=null;
+if(EN_APP){document.documentElement.classList.add("en-app");try{SONIDO=localStorage.getItem("taller_sonido")!=="0";}catch(e){}}
+/* Sonidos generados en el teléfono (sin archivos): [frecuencia Hz, inicio s, duración s] */
+var SONIDOS={guardado:[[523,0,.1],[784,.1,.18]],grabar:[[880,0,.09]],detener:[[587,0,.09]],respuesta:[[660,0,.08],[988,.08,.14]],error:[[196,0,.22]]};
+function sonar(n){
+  if(!EN_APP||!SONIDO||!SONIDOS[n])return;
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!ACTX)ACTX=new AC();if(ACTX.state==="suspended")ACTX.resume();
+    var t0=ACTX.currentTime+.02;
+    SONIDOS[n].forEach(function(s){
+      var o=ACTX.createOscillator(),g=ACTX.createGain(),a=t0+s[1];
+      o.type=n==="error"?"triangle":"sine";o.frequency.value=s[0];
+      g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.25,a+.015);g.gain.exponentialRampToValueAtTime(.0001,a+s[2]);
+      o.connect(g);g.connect(ACTX.destination);o.start(a);o.stop(a+s[2]+.03);});
+  }catch(e){}
+}
+function animListo(){
+  if(!EN_APP)return;
+  var el=document.createElement("div");el.className="listo";el.setAttribute("aria-hidden","true");el.textContent="✓";
+  document.body.appendChild(el);setTimeout(function(){el.remove();},1000);
+}
+function botonSonido(){return '<button class="sonido" data-a="sonido" aria-label="'+(SONIDO?"Silenciar sonidos":"Activar sonidos")+'">'+(SONIDO?"🔊":"🔇")+'</button>';}
+function pantallaEnlace(msg){
+  document.getElementById("app").innerHTML='<div class="card head"><h1>Registro del Taller</h1></div><div class="card"><label class="q" for="fEnl">Pega tu enlace personal</label>'+
+    '<div class="hint">'+esc(msg||"Es el mismo enlace con el que abres el registro en el navegador. Se pide una sola vez.")+'</div>'+
+    '<input id="fEnl" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…?k=…">'+
+    '<button class="btn primary" id="bEnl">Entrar</button></div>';
+  document.getElementById("bEnl").onclick=function(){
+    var v=String(document.getElementById("fEnl").value||"").trim(),m=v.match(/[?&]k=([^&#\s]+)/),k="";
+    try{k=m?decodeURIComponent(m[1]):(/^[^\s\/?&#=]+$/.test(v)?v:"");}catch(e){k="";}
+    if(!k){toast("Ese enlace no trae tu clave (la parte k=…). Cópialo completo y pégalo de nuevo.");return;}
+    K=k;try{localStorage.setItem("taller_k",K);}catch(e){}cargar();};
+}
 
 /* ---------- formulario ---------- */
 function matVacio(){return {material:"",cantidad:"",valor:""};}
@@ -233,8 +282,8 @@ function audioBoton(){
     catch(e){stream.getTracks().forEach(function(t){t.stop();});toast("Este teléfono no puede grabar audio aquí");return;}
     AUDIO.stream=stream;AUDIO.rec=rec;AUDIO.partes=[];AUDIO.estado="grabando";
     rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)AUDIO.partes.push(ev.data);};
-    rec.onstop=function(){soltarMicrofono();enviarAudio(new Blob(AUDIO.partes,{type:rec.mimeType||tipo||"audio/webm"}));};
-    rec.start();
+    rec.onstop=function(){soltarMicrofono();sonar("detener");enviarAudio(new Blob(AUDIO.partes,{type:rec.mimeType||tipo||"audio/webm"}));};
+    sonar("grabar");rec.start();
     AUDIO.timer=setTimeout(function(){if(rec.state!=="inactive")rec.stop();},AUDIO_MAX_SEG*1000);
     render();
   }).catch(function(){toast("No hay permiso para usar el micrófono");});
@@ -248,7 +297,7 @@ function enviarAudio(blob){
     var cs=clientes().map(function(c){return c.nombre;}).slice(0,200);
     srv("interpretarAudio",K,{audio:b64,mime:blob.type,clientes:cs})
       .then(function(d){AUDIO.estado="";aplicarAudio(d||{});})
-      .catch(function(e){AUDIO.estado="";render();toast(msgErr(e));});
+      .catch(function(e){AUDIO.estado="";render();sonar("error");toast(msgErr(e));});
   };
   fr.onerror=function(){AUDIO.estado="";render();toast("No se pudo leer la grabación");};
   fr.readAsDataURL(blob);
@@ -267,6 +316,7 @@ function aplicarAudio(d){
   }
   if(d.cobro>0){F.cobro=$(d.cobro);F.cobroManual=true;n++;}
   render();
+  sonar(n?"respuesta":"error");
   toast(n?"Listo. Revisa los datos antes de guardar.":"No entendí datos en el audio. Intenta de nuevo.");
 }
 /* ---------- asistente de consultas (solo lectura) ---------- */
@@ -279,7 +329,7 @@ function renderAsis(){
   var e=ASIS.estado,h='<div class="asis-panel" role="dialog" aria-label="Asistente de consultas"><div class="asis-cab"><div><div class="q">Asistente</div><div class="hint">Pregunta por tus registros. Solo lee, no cambia nada.</div></div>'+
     '<button class="x" data-a="asis-cerrar" aria-label="Cerrar asistente">✕</button></div><div class="asis-chat" id="asisChat">';
   if(!ASIS.chat.length)h+='<div class="hint">Ejemplos: "¿Cuánto facturé este mes?", "¿Qué trabajos tengo abiertos?", "¿Cuánto le he cobrado a Pedro?"</div>';
-  ASIS.chat.forEach(function(m){h+='<div class="'+(m.de==="yo"?"asis-q":"asis-a")+'">'+esc(m.t)+'</div>';});
+  ASIS.chat.forEach(function(m){h+='<div class="'+(m.de==="yo"?"asis-q":"asis-a")+(m.nuevo?" nuevo":"")+'">'+esc(m.t)+'</div>';m.nuevo=false;});
   if(e==="pensando")h+='<div class="asis-a hint">Pensando…</div>';
   h+='</div><div class="asis-pie">';
   if(e==="grabando")h+='<button class="btn rec on grow" data-a="asis-audio">■ Detener y preguntar</button>';
@@ -299,9 +349,9 @@ function asisPreguntar(datos,textoYo){
   srv("consultarAsistente",K,datos).then(function(d){
     ASIS.estado="";
     if(!textoYo&&d&&d.pregunta)ASIS.chat.push({de:"yo",t:"🎤 "+d.pregunta});
-    ASIS.chat.push({de:"asis",t:(d&&d.respuesta)||"No tengo respuesta para eso."});
-    renderAsis();
-  }).catch(function(e){ASIS.estado="";ASIS.chat.push({de:"asis",t:msgErr(e)});renderAsis();});
+    ASIS.chat.push({de:"asis",t:(d&&d.respuesta)||"No tengo respuesta para eso.",nuevo:EN_APP});
+    renderAsis();sonar("respuesta");
+  }).catch(function(e){ASIS.estado="";ASIS.chat.push({de:"asis",t:msgErr(e),nuevo:EN_APP});renderAsis();sonar("error");});
 }
 function asisEnviar(){
   var i=document.getElementById("asisTxt"),q=i?String(i.value).trim():"";
@@ -318,14 +368,14 @@ function asisAudio(){
     catch(e){stream.getTracks().forEach(function(t){t.stop();});toast("Este teléfono no puede grabar audio aquí");return;}
     ASIS.stream=stream;ASIS.rec=rec;ASIS.partes=[];ASIS.estado="grabando";
     rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)ASIS.partes.push(ev.data);};
-    rec.onstop=function(){asisSoltar();
+    rec.onstop=function(){asisSoltar();sonar("detener");
       var blob=new Blob(ASIS.partes,{type:rec.mimeType||tipo||"audio/webm"});
       if(!blob.size){ASIS.estado="";renderAsis();toast("No se grabó nada. Intenta de nuevo.");return;}
       var fr=new FileReader();
       fr.onload=function(){ASIS.estado="";asisPreguntar({audio:String(fr.result).split(",")[1]||"",mime:blob.type},null);};
       fr.onerror=function(){ASIS.estado="";renderAsis();toast("No se pudo leer la grabación");};
       fr.readAsDataURL(blob);};
-    rec.start();
+    sonar("grabar");rec.start();
     ASIS.timer=setTimeout(function(){if(rec.state!=="inactive")rec.stop();},60000);
     renderAsis();
   }).catch(function(){toast("No hay permiso para usar el micrófono");});
@@ -475,7 +525,8 @@ function render(){
   if(AUDIO.estado==="grabando"&&VIEW!=="registrar"&&AUDIO.rec&&AUDIO.rec.state!=="inactive")AUDIO.rec.stop();
   var app=document.getElementById("app");
   var cuerpo=VIEW==="dia"?vDia():VIEW==="clientes"?vClientes():VIEW==="historial"?vHistorial():VIEW==="taller"?vTaller():vRegistrar();
-  var cab=(VIEW==="clientes"&&CLI)?"":'<div class="card head"><h1>Registro del Taller</h1><div class="hint">'+esc(ST.usuario)+'</div></div>';
+  var cab=(VIEW==="clientes"&&CLI)?"":EN_APP?'<div class="card head"><div class="row between"><h1>Registro del Taller</h1>'+botonSonido()+'</div><div class="hint">'+esc(ST.usuario)+'</div></div>':
+    '<div class="card head"><h1>Registro del Taller</h1><div class="hint">'+esc(ST.usuario)+'</div></div>';
   app.innerHTML=cab+cuerpo;
   var nav=document.getElementById("nav");
   if(!nav){nav=document.createElement("nav");nav.id="nav";nav.className="nav";document.body.appendChild(nav);}
@@ -506,9 +557,9 @@ function guardar(){
     horas:F.horas,cobroHoras:F.cobroManual?digits(F.cobro):null,terminado:F.terminado};
   SAVING=true;render();
   srv("guardarRegistro",K,payload).then(function(d){
-    SAVING=false;nuevoEstado(d);F=nuevoF();toast(era?"Cambios guardados":"Registro guardado");
+    SAVING=false;nuevoEstado(d);F=nuevoF();toast(era?"Cambios guardados":"Registro guardado");sonar("guardado");animListo();
     if(era)ir(VOLVER);else{render();window.scrollTo(0,0);}
-  }).catch(function(e){SAVING=false;render();toast(msgErr(e));});
+  }).catch(function(e){SAVING=false;render();sonar("error");toast(msgErr(e));});
 }
 function act(a,ds){
   switch(a){
@@ -543,6 +594,7 @@ function act(a,ds){
       srv("exportarExcel",K).then(function(url){EXPORTANDO=false;EXPORT=url;render();}).catch(function(e){EXPORTANDO=false;render();toast(msgErr(e));});break;
     case "tmes":TMES=moverMes(TMES,Number(ds.n));render();break;
     case "tusr":TUSR=ds.v;render();break;
+    case "sonido":SONIDO=!SONIDO;try{localStorage.setItem("taller_sonido",SONIDO?"1":"0");}catch(e){}render();sonar("respuesta");break;
   }
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.disabled)return;e.preventDefault();act(b.dataset.a,b.dataset);});
@@ -577,12 +629,22 @@ function cargar(){
   document.getElementById("app").innerHTML='<div class="card head"><h1>Registro del Taller</h1><div class="hint">Cargando…</div></div>';
   srv("iniciar",K).then(function(d){nuevoEstado(d);if(!F)F=nuevoF();render();})
     .catch(function(e){var m=msgErr(e);
-      if(m.indexOf("ENLACE")>=0){try{localStorage.removeItem("taller_k");}catch(x){}pantallaError("Este enlace no es válido","Usa tu enlace personal. Si lo perdiste, pídeselo a quien administra la planilla.",false);}
+      if(m.indexOf("ENLACE")>=0&&EN_APP){try{localStorage.removeItem("taller_k");}catch(x){}K="";pantallaEnlace("Ese enlace no es válido. Pega de nuevo tu enlace personal.");}
+      else if(m.indexOf("ENLACE")>=0){try{localStorage.removeItem("taller_k");}catch(x){}pantallaError("Este enlace no es válido","Usa tu enlace personal. Si lo perdiste, pídeselo a quien administra la planilla.",false);}
       else pantallaError("No se pudo cargar",m,true);});
 }
 K=new URLSearchParams(location.search).get("k")||"";
 try{if(K)localStorage.setItem("taller_k",K);else K=localStorage.getItem("taller_k")||"";}catch(e){}
-cargar();
+/* En la app no hay "?k=" en la dirección: la primera vez se pide el enlace personal y queda guardado. */
+if(EN_APP&&!K)pantallaEnlace();else cargar();
+/* Botón Atrás de Android: cierra el asistente o vuelve a Registrar antes de salir, para no perder lo escrito. */
+if(EN_APP){try{var CAPAPP=window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+  if(CAPAPP)CAPAPP.addListener("backButton",function(){
+    if(ASIS.abierto){act("asis-cerrar",{});return;}
+    if(ST&&VIEW==="registrar"&&F&&F.id){act("cancelar",{});return;}
+    if(ST&&VIEW==="clientes"&&CLI){CLI=null;render();return;}
+    if(ST&&VIEW!=="registrar"){ir("registrar");return;}
+    CAPAPP.minimizeApp();});}catch(e){}}
 })();
 </script>
 </body>

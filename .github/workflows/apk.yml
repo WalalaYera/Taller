@@ -1,0 +1,54 @@
+# Compila la app Android de Taller (APK de prueba) y la deja para descargar en la pestaña Actions.
+# La página web no cambia: sigue saliendo del mismo index.html por GitHub Pages.
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "apps-script/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar Capacitor
+        run: npm ci
+
+      - name: Copiar la página a la app
+        run: npm run android
+
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Nombrar el archivo
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Taller.apk
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Taller-apk
+          path: Taller.apk
+          retention-days: 30

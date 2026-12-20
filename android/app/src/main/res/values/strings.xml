@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Taller</string>
+    <string name="title_activity_main">Taller</string>
+    <string name="package_name">cl.walalayera.taller</string>
+    <string name="custom_url_scheme">cl.walalayera.taller</string>
+</resources>
