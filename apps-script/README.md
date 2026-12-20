@@ -13,7 +13,7 @@ El archivo `audio.gs` va en el Apps Script de la planilla. La clave nunca va en 
    interpretarAudio: (k, a) => { usuario_(k); return interpretarAudio(a[0]); }
    ```
    `usuario_(k)` revisa el enlace personal, igual que las otras acciones, para que nadie más gaste tu cuota.
-4. **Guardar la clave:** ⚙️ *Configuración del proyecto* → *Propiedades del script* → *Agregar propiedad*: `GEMINI_API_KEY` con tu clave. (Opcional: `GEMINI_MODELO` si quieres otro modelo; por defecto usa `gemini-2.5-flash`.)
+4. **Guardar la clave:** ⚙️ *Configuración del proyecto* → *Propiedades del script* → *Agregar propiedad*: `GEMINI_API_KEY` con tu clave. (Opcional: `GEMINI_MODELO` si quieres otro modelo; por defecto usa `gemini-3.5-flash-lite`.)
 5. **Probar la clave:** en el editor elige `probarClaveGemini` y aprieta *Ejecutar*. Acepta el permiso para conectarse a un servicio externo. En el registro debería salir `200` y `OK`.
 6. **Publicar sin cambiar la URL:** *Implementar* → *Administrar implementaciones* → ✏️ → *Versión: Nueva versión* → *Implementar*. Si creas una implementación nueva, la URL cambia y hay que actualizarla en `index.html`.
 7. **Publicar la página:** junta esta rama con `main` y prueba en el celular: Grabar audio → permitir micrófono → hablar → Detener → revisar → Guardar.

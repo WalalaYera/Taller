@@ -12,7 +12,7 @@
  * Opcional: GEMINI_MODELO para cambiar el modelo sin tocar el código.
  */
 
-var GEMINI_MODELO_POR_DEFECTO = 'gemini-2.5-flash';
+var GEMINI_MODELO_POR_DEFECTO = 'gemini-3.5-flash-lite';
 var AUDIO_MAX_BYTES = 8 * 1024 * 1024; // ~8 MB de audio, de sobra para 90 segundos
 
 function interpretarAudio(datos) {
