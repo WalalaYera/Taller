@@ -36,6 +36,8 @@ select.input{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;b
 .btn{min-height:48px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:500;cursor:pointer}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.1rem;min-height:56px}
 .btn.link{border:none;background:none;color:var(--accent);padding:4px 0;min-height:36px}
+.btn.rec{border-color:var(--accent);color:var(--accent);font-size:1.05rem}
+.btn.rec.on{background:var(--bad);border-color:var(--bad);color:#fff}
 .btn.danger{color:var(--bad);border-color:var(--bad);background:transparent}
 .btn:disabled{opacity:.5}
 button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -97,6 +99,7 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
 /* Dirección del servidor (Apps Script → Implementar → Administrar implementaciones → URL de la app web) */
 var API="https://script.google.com/macros/s/AKfycby4Ac15XoPcEF9T5QW5u-owEknKrziI7uSSCh1DD-SBgX-NWPaBeV6Txmt2c-PvvVyZ/exec";
 var K="", ST=null, VIEW="registrar", F=null, VOLVER="historial", SAVING=false, CONF_BORRAR=false, EDIT_VH=false;
+var AUDIO={rec:null,partes:[],estado:"",timer:null,stream:null}, AUDIO_MAX_SEG=90;
 var DIA=hoyStr(), BUSQ="", CLI=null, HFILT="todos", HMAX=60, TMES=hoyStr().slice(0,7), TUSR="Taller", EXPORT=null, EXPORTANDO=false, toastT=null;
 var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
@@ -160,6 +163,7 @@ function vRegistrar(){
       h+='</div>';
     }
   }
+  if(!edit&&audioDisponible())h+=vAudio();
   h+='<div class="card"><label class="q" for="fFecha">Fecha y jornada</label>'+
     '<input id="fFecha" type="date" class="input" data-f="fecha" value="'+esc(F.fecha)+'">'+
     '<div class="chips">'+["Mañana","Tarde"].map(function(j){return '<button class="chip '+(F.jornada===j?"on":"")+'" data-a="jornada" data-v="'+j+'">'+j+'</button>';}).join("")+'</div>'+
@@ -193,6 +197,67 @@ function vRegistrar(){
   h+='<button class="btn primary" data-a="guardar"'+(SAVING?" disabled":"")+'>'+(SAVING?"Guardando…":edit?"Guardar cambios":"Guardar registro")+'</button>';
   if(edit)h+='<button class="btn danger" data-a="borrar">'+(CONF_BORRAR?"¿Seguro? Toca otra vez para borrar":"Borrar este registro")+'</button>';
   return h;
+}
+/* ---------- dictado por audio (Gemini vía Apps Script) ---------- */
+function audioDisponible(){return !!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);}
+function vAudio(){
+  var e=AUDIO.estado,b;
+  if(e==="grabando")b='<button class="btn rec on" data-a="audio">■ Detener y leer el audio</button><div class="hint">Grabando… (máximo '+AUDIO_MAX_SEG+' segundos)</div>';
+  else if(e==="leyendo")b='<button class="btn rec" disabled>Leyendo el audio…</button>';
+  else b='<button class="btn rec" data-a="audio">🎤 Grabar audio</button>';
+  return '<div class="card"><div class="q">Dictar con la voz</div>'+
+    '<div class="hint">Di el cliente, qué hiciste, las horas, los materiales y cuánto cobras. Después revisa los datos y guarda como siempre.</div>'+b+'</div>';
+}
+function tipoAudio(){
+  var tipos=["audio/ogg;codecs=opus","audio/webm;codecs=opus","audio/webm","audio/mp4","audio/aac"];
+  for(var i=0;i<tipos.length;i++){try{if(MediaRecorder.isTypeSupported(tipos[i]))return tipos[i];}catch(e){}}
+  return "";
+}
+function soltarMicrofono(){if(AUDIO.stream){AUDIO.stream.getTracks().forEach(function(t){t.stop();});AUDIO.stream=null;}clearTimeout(AUDIO.timer);}
+function audioBoton(){
+  if(AUDIO.estado==="grabando"){if(AUDIO.rec&&AUDIO.rec.state!=="inactive")AUDIO.rec.stop();return;}
+  if(AUDIO.estado)return;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    var tipo=tipoAudio(),rec;
+    try{rec=tipo?new MediaRecorder(stream,{mimeType:tipo}):new MediaRecorder(stream);}
+    catch(e){stream.getTracks().forEach(function(t){t.stop();});toast("Este teléfono no puede grabar audio aquí");return;}
+    AUDIO.stream=stream;AUDIO.rec=rec;AUDIO.partes=[];AUDIO.estado="grabando";
+    rec.ondataavailable=function(ev){if(ev.data&&ev.data.size)AUDIO.partes.push(ev.data);};
+    rec.onstop=function(){soltarMicrofono();enviarAudio(new Blob(AUDIO.partes,{type:rec.mimeType||tipo||"audio/webm"}));};
+    rec.start();
+    AUDIO.timer=setTimeout(function(){if(rec.state!=="inactive")rec.stop();},AUDIO_MAX_SEG*1000);
+    render();
+  }).catch(function(){toast("No hay permiso para usar el micrófono");});
+}
+function enviarAudio(blob){
+  if(!blob.size){AUDIO.estado="";render();toast("No se grabó nada. Intenta de nuevo.");return;}
+  AUDIO.estado="leyendo";render();
+  var fr=new FileReader();
+  fr.onload=function(){
+    var b64=String(fr.result).split(",")[1]||"";
+    var cs=clientes().map(function(c){return c.nombre;}).slice(0,200);
+    srv("interpretarAudio",K,{audio:b64,mime:blob.type,clientes:cs})
+      .then(function(d){AUDIO.estado="";aplicarAudio(d||{});})
+      .catch(function(e){AUDIO.estado="";render();toast(msgErr(e));});
+  };
+  fr.onerror=function(){AUDIO.estado="";render();toast("No se pudo leer la grabación");};
+  fr.readAsDataURL(blob);
+}
+function aplicarAudio(d){
+  var n=0;
+  var cliLock=F.modo==="continuar"&&!!F.trabajoId;
+  if(d.cliente&&!cliLock){F.cliente=String(d.cliente);n++;}
+  if(d.detalle){F.detalle=F.detalle?(F.detalle+" "+d.detalle):String(d.detalle);n++;}
+  if(d.horas>0){F.horas=Math.round(Number(d.horas)*100)/100;n++;}
+  if(d.materiales&&d.materiales.length){
+    var nuevos=d.materiales.filter(function(m){return m&&m.material;}).map(function(m){
+      return {material:String(m.material),cantidad:m.cantidad==null?"":String(m.cantidad),valor:m.valor?$(m.valor):""};});
+    if(nuevos.length){
+      F.materiales=F.materiales.filter(function(m){return m.material||m.cantidad||m.valor;}).concat(nuevos);n++;}
+  }
+  if(d.cobro>0){F.cobro=$(d.cobro);F.cobroManual=true;n++;}
+  render();
+  toast(n?"Listo. Revisa los datos antes de guardar.":"No entendí datos en el audio. Intenta de nuevo.");
 }
 function vhBloque(edit){
   if(edit)return '<div class="hint">Valor hora de este registro: '+$(F.valorHora)+'. Los cambios de tarifa no afectan registros ya guardados.</div>';
@@ -335,6 +400,7 @@ function llenarListas(){
   document.getElementById("dlMat").innerHTML=lista.slice(0,300).map(function(n){return '<option value="'+esc(n)+'">';}).join("");
 }
 function render(){
+  if(AUDIO.estado==="grabando"&&VIEW!=="registrar"&&AUDIO.rec&&AUDIO.rec.state!=="inactive")AUDIO.rec.stop();
   var app=document.getElementById("app");
   var cuerpo=VIEW==="dia"?vDia():VIEW==="clientes"?vClientes():VIEW==="historial"?vHistorial():VIEW==="taller"?vTaller():vRegistrar();
   var cab=(VIEW==="clientes"&&CLI)?"":'<div class="card head"><h1>Registro del Taller</h1><div class="hint">'+esc(ST.usuario)+'</div></div>';
@@ -385,6 +451,7 @@ function act(a,ds){
     case "guardarvh":{var v=digits((document.getElementById("fVH")||{}).value);
       srv("guardarValorHora",K,v).then(function(d){nuevoEstado(d);EDIT_VH=false;if(!F.id)F.valorHora=ST.valorHora;render();toast("Valor hora actualizado");}).catch(function(e){toast(msgErr(e));});break;}
     case "guardar":guardar();break;
+    case "audio":audioBoton();break;
     case "cancelar":F=nuevoF();ir(VOLVER);break;
     case "borrar":if(!CONF_BORRAR){CONF_BORRAR=true;render();return;}
       srv("borrarRegistro",K,F.id).then(function(d){nuevoEstado(d);F=nuevoF();toast("Registro borrado");ir(VOLVER);}).catch(function(e){toast(msgErr(e));});break;
