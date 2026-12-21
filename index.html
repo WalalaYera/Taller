@@ -12,6 +12,9 @@
   --bg:#f3efea; --card:#ffffff; --ink:#1d2023; --muted:#646b70; --line:#dcd7d0;
   --accent:#c9501a; --accent-soft:#fbe7dc; --ok:#2b7a4b; --warn:#a8661a; --bad:#b3332b;
   --font:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;
+  /* Movimiento (ver DISEÑO.md): toda animación nueva usa estos valores. */
+  --dur-rapido:150ms; --dur-base:240ms; --dur-lento:400ms;
+  --ease-salida:cubic-bezier(.2,0,0,1); --ease-rebote:cubic-bezier(.34,1.4,.64,1);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -96,25 +99,63 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
 .editing{border-left:5px solid var(--warn)}
 .center{text-align:center;color:var(--muted);padding:28px 8px}
 .search{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:52px}
+/* Íconos Lucide (lucide.dev, licencia ISC) dibujados como SVG en línea: se ven igual en la web y en la app. */
+.ic{width:1.25em;height:1.25em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.con{margin-right:.4em}
+.ic.lleno{fill:currentColor}
+.asis-burbuja{display:flex;align-items:center;justify-content:center}
+.asis-burbuja .ic{width:26px;height:26px}
+.sonido .ic{width:22px;height:22px}
+.listo .ic{width:60px;height:60px;stroke-width:3}
+/* Pantalla de carga: continúa el splash de Android (mismo ícono, mismo lugar, mismo fondo) y suma tres puntos que se mueven. */
+.carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);padding:24px;text-align:center}
+.carga-logo{width:88px;height:88px}
+.carga-t{font-size:1.25rem;font-weight:500;color:var(--ink);margin-top:6px}
+.puntos{display:flex;gap:8px;height:20px;align-items:center}
+.puntos i{width:10px;height:10px;border-radius:50%;background:var(--accent);opacity:.35}
+.carga-h{color:var(--muted);font-size:.95rem;min-height:1.4em;opacity:0;animation:aparece var(--dur-lento) var(--ease-salida) 4s forwards}
+/* Los puntos saltan en ola. Con "reducir movimiento" no se desplazan: solo cambian de intensidad, para que igual se note que carga. */
+.puntos i{animation:puntoSuave 1.2s ease-in-out infinite}
+.puntos i:nth-child(2){animation-delay:.16s}
+.puntos i:nth-child(3){animation-delay:.32s}
+@media (prefers-reduced-motion:no-preference){
+  .puntos i{animation-name:punto;animation-timing-function:var(--ease-salida)}
+  .en-app #app.aparece{animation:aparece var(--dur-base) var(--ease-salida)}
+}
+@keyframes punto{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-7px);opacity:1}}
+@keyframes puntoSuave{0%,60%,100%{opacity:.35}30%{opacity:1}}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
 /* Solo en la app Android: el script pone la clase "en-app" en <html>. En el navegador nada de esto aparece. */
-.sonido{width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:1.2rem;cursor:pointer}
-.listo{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;background:var(--ok);color:#fff;font-size:3.6rem;display:flex;align-items:center;justify-content:center;z-index:10;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.sonido{width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.listo{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;z-index:10;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:no-preference){
   .en-app .btn.rec.on{animation:latido 1.2s ease-out infinite}
   .en-app .asis-a.nuevo{animation:entra .3s ease-out}
+  .en-app #app.desliza-d{animation:deslizaD .24s cubic-bezier(.2,.8,.2,1)}
+  .en-app #app.desliza-i{animation:deslizaI .24s cubic-bezier(.2,.8,.2,1)}
+  .en-app .asis-panel.abre{animation:abre .22s cubic-bezier(.2,.8,.2,1);transform-origin:calc(100% - 44px) 100%}
   .en-app .listo{animation:listo 1s ease-out forwards}
 }
 @keyframes latido{0%{box-shadow:0 0 0 0 rgba(179,51,43,.55)}100%{box-shadow:0 0 0 16px rgba(179,51,43,0)}}
+@keyframes deslizaD{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes deslizaI{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes abre{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes listo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}35%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
-<div id="app"><div class="card head"><h1>Registro del Taller</h1><div class="hint">Cargando…</div></div></div>
+<div id="app"><div class="carga" role="status" aria-label="Cargando">
+  <svg class="carga-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#c9501a"/><path d="M50 29 26 76h48z" fill="none" stroke="#fff" stroke-width="7.5" stroke-linejoin="round"/></svg>
+  <div class="carga-t">Registro del Taller</div>
+  <div class="puntos" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="carga-h">Conectando con la planilla…</div>
+</div></div>
 <datalist id="dlCli"></datalist>
 <datalist id="dlMat"></datalist>
 <script>
 (function(){
+var CARGA_HTML=document.getElementById("app").innerHTML;
 "use strict";
 /* Dirección del servidor (Apps Script → Implementar → Administrar implementaciones → URL de la app web) */
 var API="https://script.google.com/macros/s/AKfycby4Ac15XoPcEF9T5QW5u-owEknKrziI7uSSCh1DD-SBgX-NWPaBeV6Txmt2c-PvvVyZ/exec";
@@ -153,13 +194,33 @@ function jornadaAuto(){return new Date().getHours()<(ST?ST.corte:14)?"Mañana":"
 function trabajo(id){return ST.trabajos.filter(function(t){return t.id===id;})[0];}
 function regsTrabajo(id){return ST.registros.filter(function(r){return r.trabajoId===id;});}
 
+/* ---------- íconos Lucide (lucide.dev, licencia ISC) ---------- */
+var ICONOS={
+  mic:'<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  detener:'<rect width="18" height="18" x="3" y="3" rx="2"/>',
+  sonido:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  silencio:'<path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>',
+  chat:'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+  cerrar:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  izq:'<path d="m15 18-6-6 6-6"/>',
+  der:'<path d="m9 18 6-6-6-6"/>',
+  volver:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  enviar:'<path d="M22 12H6"/><path d="M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z"/>',
+  excel:'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>'
+};
+/* ico("mic") solo el ícono; ico("mic","con") deja espacio para un texto a la derecha. */
+function ico(n,cl){return '<svg class="ic'+(cl?" "+cl:"")+'" viewBox="0 0 24 24" aria-hidden="true">'+ICONOS[n]+'</svg>';}
+
 /* ---------- solo en la app Android (Capacitor): sonidos, animaciones, enlace y botón Atrás ----------
    En el navegador EN_APP es false y todo esto queda apagado: la web funciona igual que siempre. */
 var EN_APP=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform());
 var SONIDO=true, ACTX=null;
 if(EN_APP){document.documentElement.classList.add("en-app");try{SONIDO=localStorage.getItem("taller_sonido")!=="0";}catch(e){}}
-/* Sonidos generados en el teléfono (sin archivos): [frecuencia Hz, inicio s, duración s] */
-var SONIDOS={guardado:[[523,0,.1],[784,.1,.18]],grabar:[[880,0,.09]],detener:[[587,0,.09]],respuesta:[[660,0,.08],[988,.08,.14]],error:[[196,0,.22]]};
+/* Sonidos generados en el teléfono (sin archivos): [Hz inicial, inicio s, duración s, Hz final (opcional), volumen (opcional)].
+   grabar sube, detener baja; respuesta es una campanita suave y baja de volumen para no molestar. */
+var SONIDOS={guardado:[[523,0,.1],[784,.1,.18]],grabar:[[520,0,.16,780,.12]],detener:[[780,0,.16,520,.12]],
+  respuesta:[[1046,0,.5,1046,.06],[1568,0,.35,1568,.018]],error:[[196,0,.22]]};
 function sonar(n){
   if(!EN_APP||!SONIDO||!SONIDOS[n])return;
   try{
@@ -168,17 +229,18 @@ function sonar(n){
     var t0=ACTX.currentTime+.02;
     SONIDOS[n].forEach(function(s){
       var o=ACTX.createOscillator(),g=ACTX.createGain(),a=t0+s[1];
-      o.type=n==="error"?"triangle":"sine";o.frequency.value=s[0];
-      g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.25,a+.015);g.gain.exponentialRampToValueAtTime(.0001,a+s[2]);
+      o.type=n==="error"?"triangle":"sine";o.frequency.setValueAtTime(s[0],a);
+      if(s[3]&&s[3]!==s[0])o.frequency.exponentialRampToValueAtTime(s[3],a+s[2]*.8);
+      g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(s[4]||.25,a+.012);g.gain.exponentialRampToValueAtTime(.0001,a+s[2]);
       o.connect(g);g.connect(ACTX.destination);o.start(a);o.stop(a+s[2]+.03);});
   }catch(e){}
 }
 function animListo(){
   if(!EN_APP)return;
-  var el=document.createElement("div");el.className="listo";el.setAttribute("aria-hidden","true");el.textContent="✓";
+  var el=document.createElement("div");el.className="listo";el.setAttribute("aria-hidden","true");el.innerHTML=ico("check");
   document.body.appendChild(el);setTimeout(function(){el.remove();},1000);
 }
-function botonSonido(){return '<button class="sonido" data-a="sonido" aria-label="'+(SONIDO?"Silenciar sonidos":"Activar sonidos")+'">'+(SONIDO?"🔊":"🔇")+'</button>';}
+function botonSonido(){return '<button class="sonido" data-a="sonido" aria-label="'+(SONIDO?"Silenciar sonidos":"Activar sonidos")+'">'+ico(SONIDO?"sonido":"silencio")+'</button>';}
 function pantallaEnlace(msg){
   document.getElementById("app").innerHTML='<div class="card head"><h1>Registro del Taller</h1></div><div class="card"><label class="q" for="fEnl">Pega tu enlace personal</label>'+
     '<div class="hint">'+esc(msg||"Es el mismo enlace con el que abres el registro en el navegador. Se pide una sola vez.")+'</div>'+
@@ -237,7 +299,7 @@ function vRegistrar(){
     h+='<div class="mat"><input class="input" list="dlMat" autocomplete="off" placeholder="Material" aria-label="Material '+(i+1)+'" data-m="'+i+'" data-k="material" value="'+esc(m.material)+'">'+
       '<input class="input" placeholder="Cant." aria-label="Cantidad '+(i+1)+'" data-m="'+i+'" data-k="cantidad" value="'+esc(m.cantidad)+'">'+
       '<input class="input num" inputmode="numeric" placeholder="$ Valor" aria-label="Valor '+(i+1)+'" data-m="'+i+'" data-k="valor" value="'+esc(m.valor)+'">'+
-      '<button class="x" data-a="delmat" data-i="'+i+'" aria-label="Quitar material '+(i+1)+'">✕</button></div>';});
+      '<button class="x" data-a="delmat" data-i="'+i+'" aria-label="Quitar material '+(i+1)+'">'+ico("cerrar")+'</button></div>';});
   h+='<button class="btn" data-a="addmat">+ Agregar otro material</button>'+
     '<div class="row between"><span>Valor materiales</span><b class="num money" id="oMat">'+$(sumMat())+'</b></div></div>';
   h+='<div class="card"><label class="q" for="fHoras">Horas trabajadas</label><div class="stepper">'+
@@ -261,9 +323,9 @@ function vRegistrar(){
 function audioDisponible(){return !!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);}
 function vAudio(){
   var e=AUDIO.estado,b;
-  if(e==="grabando")b='<button class="btn rec on" data-a="audio">■ Detener y leer el audio</button><div class="hint">Grabando… (máximo '+AUDIO_MAX_SEG+' segundos)</div>';
+  if(e==="grabando")b='<button class="btn rec on" data-a="audio">'+ico("detener","con lleno")+'Detener y leer el audio</button><div class="hint">Grabando… (máximo '+AUDIO_MAX_SEG+' segundos)</div>';
   else if(e==="leyendo")b='<button class="btn rec" disabled>Leyendo el audio…</button>';
-  else b='<button class="btn rec" data-a="audio">🎤 Grabar audio</button>';
+  else b='<button class="btn rec" data-a="audio">'+ico("mic","con")+'Grabar audio</button>';
   return '<div class="card"><div class="q">Dictar con la voz</div>'+
     '<div class="hint">Di el cliente, qué hiciste, las horas, los materiales y cuánto cobras. Después revisa los datos y guarda como siempre.</div>'+b+'</div>';
 }
@@ -325,19 +387,19 @@ function renderAsis(){
   if(!el){el=document.createElement("div");el.id="asis";document.body.appendChild(el);}
   if(!ST){el.innerHTML="";return;}
   var prev=document.getElementById("asisTxt"),txt=prev?prev.value:"",foco=prev&&document.activeElement===prev;
-  if(!ASIS.abierto){el.innerHTML='<button class="asis-burbuja" data-a="asis-abrir" aria-label="Preguntarle al asistente">💬</button>';return;}
-  var e=ASIS.estado,h='<div class="asis-panel" role="dialog" aria-label="Asistente de consultas"><div class="asis-cab"><div><div class="q">Asistente</div><div class="hint">Pregunta por tus registros. Solo lee, no cambia nada.</div></div>'+
-    '<button class="x" data-a="asis-cerrar" aria-label="Cerrar asistente">✕</button></div><div class="asis-chat" id="asisChat">';
+  if(!ASIS.abierto){el.innerHTML='<button class="asis-burbuja" data-a="asis-abrir" aria-label="Preguntarle al asistente">'+ico("chat")+'</button>';return;}
+  var e=ASIS.estado,h='<div class="asis-panel'+(ASIS.abre?" abre":"")+'" role="dialog" aria-label="Asistente de consultas"><div class="asis-cab"><div><div class="q">Asistente</div><div class="hint">Pregunta por tus registros. Solo lee, no cambia nada.</div></div>'+
+    '<button class="x" data-a="asis-cerrar" aria-label="Cerrar asistente">'+ico("cerrar")+'</button></div><div class="asis-chat" id="asisChat">';
   if(!ASIS.chat.length)h+='<div class="hint">Ejemplos: "¿Cuánto facturé este mes?", "¿Qué trabajos tengo abiertos?", "¿Cuánto le he cobrado a Pedro?"</div>';
-  ASIS.chat.forEach(function(m){h+='<div class="'+(m.de==="yo"?"asis-q":"asis-a")+(m.nuevo?" nuevo":"")+'">'+esc(m.t)+'</div>';m.nuevo=false;});
+  ASIS.chat.forEach(function(m){h+='<div class="'+(m.de==="yo"?"asis-q":"asis-a")+(m.nuevo?" nuevo":"")+'">'+(m.voz?ico("mic","con"):"")+esc(m.t)+'</div>';m.nuevo=false;});
   if(e==="pensando")h+='<div class="asis-a hint">Pensando…</div>';
   h+='</div><div class="asis-pie">';
-  if(e==="grabando")h+='<button class="btn rec on grow" data-a="asis-audio">■ Detener y preguntar</button>';
+  if(e==="grabando")h+='<button class="btn rec on grow" data-a="asis-audio">'+ico("detener","con lleno")+'Detener y preguntar</button>';
   else h+='<input id="asisTxt" class="input grow" placeholder="Escribe tu pregunta" aria-label="Pregunta" data-asis="1"'+(e?" disabled":"")+'>'+
-    (audioDisponible()?'<button class="btn rec" data-a="asis-audio" aria-label="Preguntar con la voz"'+(e?" disabled":"")+'>🎤</button>':'')+
-    '<button class="btn primary" data-a="asis-enviar"'+(e?" disabled":"")+'>Enviar</button>';
+    (audioDisponible()?'<button class="btn rec" data-a="asis-audio" aria-label="Preguntar con la voz"'+(e?" disabled":"")+'>'+ico("mic")+'</button>':'')+
+    '<button class="btn primary" data-a="asis-enviar"'+(e?" disabled":"")+'>'+ico("enviar","con")+'Enviar</button>';
   h+='</div></div>';
-  el.innerHTML=h;
+  el.innerHTML=h;ASIS.abre=false;
   var c=document.getElementById("asisChat");if(c)c.scrollTop=c.scrollHeight;
   var ni=document.getElementById("asisTxt");if(ni&&!e){ni.value=txt;if(foco)ni.focus();}
 }
@@ -348,7 +410,7 @@ function asisPreguntar(datos,textoYo){
   datos.historial=hist.slice(0,textoYo?-1:hist.length);
   srv("consultarAsistente",K,datos).then(function(d){
     ASIS.estado="";
-    if(!textoYo&&d&&d.pregunta)ASIS.chat.push({de:"yo",t:"🎤 "+d.pregunta});
+    if(!textoYo&&d&&d.pregunta)ASIS.chat.push({de:"yo",t:d.pregunta,voz:true});
     ASIS.chat.push({de:"asis",t:(d&&d.respuesta)||"No tengo respuesta para eso.",nuevo:EN_APP});
     renderAsis();sonar("respuesta");
   }).catch(function(e){ASIS.estado="";ASIS.chat.push({de:"asis",t:msgErr(e),nuevo:EN_APP});renderAsis();sonar("error");});
@@ -412,8 +474,8 @@ function filaReg(r,conFecha){
 }
 function vDia(){
   var regs=ST.registros.filter(function(r){return r.fecha===DIA;});
-  var h='<div class="card"><div class="row"><button class="btn" data-a="dia" data-n="-1" aria-label="Día anterior">◀</button>'+
-    '<input type="date" class="input grow" data-dia="1" value="'+esc(DIA)+'" aria-label="Elegir día"><button class="btn" data-a="dia" data-n="1" aria-label="Día siguiente">▶</button></div>'+
+  var h='<div class="card"><div class="row"><button class="btn" data-a="dia" data-n="-1" aria-label="Día anterior">'+ico("izq")+'</button>'+
+    '<input type="date" class="input grow" data-dia="1" value="'+esc(DIA)+'" aria-label="Elegir día"><button class="btn" data-a="dia" data-n="1" aria-label="Día siguiente">'+ico("der")+'</button></div>'+
     '<div class="q">'+esc(fLarga(DIA))+(DIA===hoyStr()?" · hoy":"")+'</div></div>';
   h+=bloqueTotales(regs,"Generado en el día");
   ["Mañana","Tarde"].forEach(function(j){
@@ -452,7 +514,7 @@ function vClientes(){
   return '<div class="card"><label class="q" for="fBus">Buscar cliente</label><input id="fBus" class="input search" data-busq="1" value="'+esc(BUSQ)+'" placeholder="Escribe un nombre" autocomplete="off"></div><div id="cliList">'+listaClientes()+'</div>';
 }
 function vCliente(c){
-  var h='<div class="card head"><div class="row"><button class="btn" data-a="clivolver" aria-label="Volver a clientes">←</button><h1 class="grow" style="font-size:1.4rem">'+esc(c.nombre)+'</h1></div></div>';
+  var h='<div class="card head"><div class="row"><button class="btn" data-a="clivolver" aria-label="Volver a clientes">'+ico("volver")+'</button><h1 class="grow" style="font-size:1.4rem">'+esc(c.nombre)+'</h1></div></div>';
   h+=bloqueTotales(c.regs,"Total cobrado a este cliente");
   var porT={};c.regs.forEach(function(r){(porT[r.trabajoId]=porT[r.trabajoId]||[]).push(r);});
   Object.keys(porT).sort(function(a,b){return porT[b][0].fecha.localeCompare(porT[a][0].fecha);}).forEach(function(tid){
@@ -482,7 +544,7 @@ function vHistorial(){
   if(regs.length>HMAX)h+='<button class="btn" data-a="hmas">Ver más registros</button>';
   h+='<div class="card"><div class="q">Exportar a Excel</div><div class="hint">Descarga todos tus registros en un archivo .xlsx.</div>'+
     (EXPORT?'<a class="btn primary" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="'+esc(EXPORT)+'" target="_blank" rel="noopener">Descargar archivo</a>':
-      '<button class="btn" data-a="exportar"'+(EXPORTANDO?" disabled":"")+'>'+(EXPORTANDO?"Preparando archivo…":"Preparar Excel")+'</button>')+'</div>';
+      '<button class="btn" data-a="exportar"'+(EXPORTANDO?" disabled":"")+'>'+(EXPORTANDO?"Preparando archivo…":ico("excel","con")+"Preparar Excel")+'</button>')+'</div>';
   return h;
 }
 
@@ -491,8 +553,8 @@ function vTaller(){
   var rs=ST.resumen.filter(function(r){return r.f.slice(0,7)===TMES;});
   var usuarios=ST.usuarios;
   var sel=TUSR==="Taller"?rs:rs.filter(function(r){return r.u===TUSR;});
-  var h='<div class="card"><div class="row"><button class="btn" data-a="tmes" data-n="-1" aria-label="Mes anterior">◀</button>'+
-    '<div class="q grow" style="text-align:center;text-transform:capitalize">'+esc(mesLabel(TMES))+'</div><button class="btn" data-a="tmes" data-n="1" aria-label="Mes siguiente">▶</button></div>'+
+  var h='<div class="card"><div class="row"><button class="btn" data-a="tmes" data-n="-1" aria-label="Mes anterior">'+ico("izq")+'</button>'+
+    '<div class="q grow" style="text-align:center;text-transform:capitalize">'+esc(mesLabel(TMES))+'</div><button class="btn" data-a="tmes" data-n="1" aria-label="Mes siguiente">'+ico("der")+'</button></div>'+
     '<div class="chips">'+["Taller"].concat(usuarios).map(function(u){return '<button class="chip '+(TUSR===u?"on":"")+'" data-a="tusr" data-v="'+esc(u)+'">'+esc(u)+'</button>';}).join("")+'</div>'+
     '<div class="hint">Solo totales. El detalle de cada trabajo lo ve únicamente quien lo registró.</div></div>';
   h+='<div class="tiles"><div class="tile main"><div class="k">Generado '+(TUSR==="Taller"?"por el taller":"por "+esc(TUSR))+'</div><div class="v num">'+$(sum(sel,function(r){return r.t;}))+'</div></div>'+
@@ -528,12 +590,17 @@ function render(){
   var cab=(VIEW==="clientes"&&CLI)?"":EN_APP?'<div class="card head"><div class="row between"><h1>Registro del Taller</h1>'+botonSonido()+'</div><div class="hint">'+esc(ST.usuario)+'</div></div>':
     '<div class="card head"><h1>Registro del Taller</h1><div class="hint">'+esc(ST.usuario)+'</div></div>';
   app.innerHTML=cab+cuerpo;
+  /* Al cambiar de apartado el contenido entra deslizándose desde el lado de la pestaña elegida. */
+  if(EN_APP&&VISTA_ANT&&VISTA_ANT!==VIEW){var ds=ORDEN_VISTAS.indexOf(VIEW)>ORDEN_VISTAS.indexOf(VISTA_ANT)?"desliza-d":"desliza-i";
+    app.classList.remove("desliza-d","desliza-i","aparece");void app.offsetWidth;app.classList.add(ds);}
+  VISTA_ANT=VIEW;
   var nav=document.getElementById("nav");
   if(!nav){nav=document.createElement("nav");nav.id="nav";nav.className="nav";document.body.appendChild(nav);}
   nav.innerHTML='<div class="in">'+[["registrar",F&&F.id?"Editando":"Registrar"],["dia","Día"],["clientes","Clientes"],["historial","Historial"],["taller","Taller"]].map(function(x){
     return '<button class="'+(VIEW===x[0]?"on":"")+'" data-a="nav" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';
   if(VIEW==="registrar")actualizarCalc();
 }
+var ORDEN_VISTAS=["registrar","dia","clientes","historial","taller"],VISTA_ANT=null;
 function ir(v){VIEW=v;CONF_BORRAR=false;render();window.scrollTo(0,0);}
 function nuevoEstado(d){ST=d;llenarListas();}
 
@@ -575,7 +642,7 @@ function act(a,ds){
       srv("guardarValorHora",K,v).then(function(d){nuevoEstado(d);EDIT_VH=false;if(!F.id)F.valorHora=ST.valorHora;render();toast("Valor hora actualizado");}).catch(function(e){toast(msgErr(e));});break;}
     case "guardar":guardar();break;
     case "audio":audioBoton();break;
-    case "asis-abrir":ASIS.abierto=true;renderAsis();var ai=document.getElementById("asisTxt");if(ai)ai.focus();break;
+    case "asis-abrir":ASIS.abierto=true;ASIS.abre=EN_APP;renderAsis();var ai=document.getElementById("asisTxt");if(ai)ai.focus();break;
     case "asis-cerrar":if(ASIS.estado==="grabando"&&ASIS.rec&&ASIS.rec.state!=="inactive"){ASIS.estado="";ASIS.rec.onstop=asisSoltar;ASIS.rec.stop();}ASIS.abierto=false;renderAsis();break;
     case "asis-enviar":asisEnviar();break;
     case "asis-audio":asisAudio();break;
@@ -626,8 +693,11 @@ function pantallaError(titulo,texto,reintentar){
   var b=document.getElementById("reint");if(b)b.onclick=cargar;
 }
 function cargar(){
-  document.getElementById("app").innerHTML='<div class="card head"><h1>Registro del Taller</h1><div class="hint">Cargando…</div></div>';
-  srv("iniciar",K).then(function(d){nuevoEstado(d);if(!F)F=nuevoF();render();})
+  var app=document.getElementById("app");
+  /* Si la pantalla de carga ya está a la vista (primer arranque) no se reemplaza, para que los puntos no salten. */
+  if(!app.querySelector(".carga"))app.innerHTML=CARGA_HTML;
+  srv("iniciar",K).then(function(d){nuevoEstado(d);if(!F)F=nuevoF();render();
+      app.classList.remove("desliza-d","desliza-i","aparece");void app.offsetWidth;app.classList.add("aparece");})
     .catch(function(e){var m=msgErr(e);
       if(m.indexOf("ENLACE")>=0&&EN_APP){try{localStorage.removeItem("taller_k");}catch(x){}K="";pantallaEnlace("Ese enlace no es válido. Pega de nuevo tu enlace personal.");}
       else if(m.indexOf("ENLACE")>=0){try{localStorage.removeItem("taller_k");}catch(x){}pantallaError("Este enlace no es válido","Usa tu enlace personal. Si lo perdiste, pídeselo a quien administra la planilla.",false);}
