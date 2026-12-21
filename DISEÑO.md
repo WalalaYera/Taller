@@ -36,7 +36,7 @@ Todo el movimiento va dentro de `@media (prefers-reduced-motion:no-preference)`.
 - **Pestañas de abajo:** el contenido entra deslizándose unos 28 px desde el lado de la pestaña elegida, con fundido, en `--dur-base`.
 - **Ir más adentro** (abrir un cliente, editar un registro): la pantalla nueva entra desde la derecha.
 - **Volver:** la pantalla anterior asoma desde la izquierda, recorriendo solo un tercio de la distancia.
-- **Barra de abajo:** las pestañas no se mueven. Solo la línea de la pestaña activa se desliza de una a otra.
+- **Barra de abajo (modo isla):** flota en una píldora a 12 px del borde (más la barra de gestos), con ícono sobre el texto. Las pestañas no se mueven: solo el fondo suave de la pestaña activa se desliza de una a otra.
 - **Botón Atrás de Android:** cierra lo que está encima (asistente, edición, detalle) antes de salir, como ya lo hace.
 
 ## Superficies y formas
@@ -45,7 +45,7 @@ Todo el movimiento va dentro de `@media (prefers-reduced-motion:no-preference)`.
 - **Separación por tono, no por borde:** las tarjetas se distinguen del fondo por su color. Los bordes grises se reservan para campos de texto.
 - **Listas agrupadas:** las filas de Clientes e Historial van juntas dentro de una tarjeta, separadas por divisores internos que no llegan al borde.
 - **Íconos:** de [Lucide](https://lucide.dev) (licencia ISC), dibujados como SVG en línea con `ico(nombre)`. Sin emojis en la interfaz.
-- **Sombras:** solo en lo que flota sobre el contenido (burbuja del asistente, panel, toast). Las tarjetas no llevan sombra.
+- **Sombras:** solo en lo que flota sobre el contenido (barra isla, burbuja del asistente, panel, toast). Las tarjetas no llevan sombra.
 
 ## Color
 

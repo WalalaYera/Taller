@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#c9501a">
 <title>Registro del Taller</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c9501a'/%3E%3Cpath d='M18 46l14-28 14 28z' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -15,12 +15,16 @@
   /* Movimiento (ver DISEÑO.md): toda animación nueva usa estos valores. */
   --dur-rapido:150ms; --dur-base:240ms; --dur-lento:400ms;
   --ease-salida:cubic-bezier(.2,0,0,1); --ease-rebote:cubic-bezier(.34,1.4,.64,1);
+  /* Barra de abajo en modo isla: flota a 12 px del borde (más la barra de gestos si el teléfono la informa). */
+  --seguro-abajo:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+  --isla-abajo:calc(12px + var(--seguro-abajo));
+  --sobre-isla:calc(88px + var(--seguro-abajo));
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
-#app{max-width:640px;margin:0 auto;padding:12px 12px 140px;display:flex;flex-direction:column;gap:12px}
+#app{max-width:640px;margin:0 auto;padding:12px 12px calc(160px + var(--seguro-abajo));display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:none;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .head{box-shadow:inset 0 8px 0 var(--accent);padding-top:22px}
 .head h1{margin:0;font-size:1.6rem;font-weight:500}
@@ -41,8 +45,8 @@ select.input{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;
 .btn.link{border:none;background:none;color:var(--accent);padding:4px 0;min-height:36px}
 .btn.rec{border-color:var(--accent);color:var(--accent);font-size:1.05rem}
 .btn.rec.on{background:var(--bad);border-color:var(--bad);color:#fff}
-.asis-burbuja{position:fixed;right:16px;bottom:78px;width:56px;height:56px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1.6rem;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:7;cursor:pointer}
-.asis-panel{position:fixed;left:0;right:0;bottom:62px;margin:0 auto;max-width:640px;max-height:70vh;background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -2px 12px rgba(0,0,0,.18);z-index:8;display:flex;flex-direction:column}
+.asis-burbuja{position:fixed;right:16px;bottom:var(--sobre-isla);width:56px;height:56px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1.6rem;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:7;cursor:pointer}
+.asis-panel{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--seguro-abajo));margin:0 auto;max-width:616px;max-height:70vh;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:8;display:flex;flex-direction:column}
 .asis-cab{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
 .asis-chat{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
 .asis-q{align-self:flex-end;background:var(--accent-soft);padding:8px 14px;border-radius:16px;max-width:85%;white-space:pre-wrap}
@@ -90,11 +94,12 @@ th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-
 th:first-child,td:first-child{text-align:left}
 th{color:var(--muted);font-weight:500;font-size:.85rem}
 .tablewrap{overflow-x:auto}
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
-.nav .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:640px;position:relative}
-.nav button{min-height:62px;border:none;background:none;font-size:.85rem;font-weight:500;color:var(--muted);cursor:pointer;padding:4px 2px}
-.nav button.on{color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:16px;z-index:9;max-width:90vw;text-align:center;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.nav{position:fixed;left:12px;right:12px;bottom:var(--isla-abajo);display:flex;justify-content:center;z-index:5;pointer-events:none}
+.nav .in{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:616px;position:relative;padding:6px;background:var(--card);border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08);pointer-events:auto}
+.nav button{min-height:52px;border:none;background:none;border-radius:999px;font-size:.75rem;font-weight:500;color:var(--muted);cursor:pointer;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;z-index:1}
+.nav button .ic{width:22px;height:22px}
+.nav button.on{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:var(--sobre-isla);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:16px;z-index:9;max-width:90vw;text-align:center;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .banner{border:1px solid var(--warn);border-radius:16px;padding:12px;background:var(--card)}
 .editing{box-shadow:inset 5px 0 0 var(--warn)}
 .center{text-align:center;color:var(--muted);padding:28px 8px}
@@ -104,13 +109,16 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
 .ind{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
 .seg .ind{background:var(--accent);border-radius:999px}
 .chips .ind{background:var(--ink);border-radius:999px}
-.nav .ind{background:var(--accent);height:3px!important;border-radius:0 0 3px 3px}
+.nav .ind{background:var(--accent-soft);border-radius:999px}
 .ind.mueve{transition:transform var(--dur-base) var(--ease-rebote),width var(--dur-base) var(--ease-rebote),height var(--dur-base) var(--ease-rebote)}
 /* Íconos Lucide (lucide.dev, licencia ISC) dibujados como SVG en línea: se ven igual en la web y en la app. */
 .ic{width:1.25em;height:1.25em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ic.con{margin-right:.4em}
 .ic.lleno{fill:currentColor}
 .asis-burbuja{display:flex;align-items:center;justify-content:center}
+.asis-a.pensando{padding:12px 16px}
+.asis-a.pensando .puntos{height:12px;gap:6px}
+.asis-a.pensando .puntos i{width:8px;height:8px}
 .asis-burbuja .ic{width:26px;height:26px}
 .sonido .ic{width:22px;height:22px}
 .listo .ic{width:60px;height:60px;stroke-width:3}
@@ -150,6 +158,8 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
   .en-app #app.anim>*:nth-child(5){animation-delay:140ms}
   .en-app #app.anim>*:nth-child(n+6){animation-delay:175ms}
   .en-app .asis-panel.abre{animation:abre var(--dur-base) var(--ease-salida);transform-origin:calc(100% - 44px) 100%}
+  .en-app .asis-panel.cierra{animation:cierra var(--dur-rapido) var(--ease-salida) forwards;transform-origin:calc(100% - 44px) 100%}
+  .en-app .asis-burbuja.vuelve{animation:vuelve var(--dur-base) var(--ease-rebote)}
   .en-app .toast{animation:toastSube var(--dur-rapido) var(--ease-salida)}
   /* Respuesta al toque: el botón se achica un poco y vuelve con rebote. Solo cambia transform, nunca el espacio que ocupa. */
   .en-app button,.en-app .btn{transition:transform var(--dur-rapido) var(--ease-rebote),background-color var(--dur-rapido)}
@@ -164,6 +174,8 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
 @keyframes adentro{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes volverA{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes toastSube{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes cierra{to{opacity:0;transform:translateY(12px) scale(.92)}}
+@keyframes vuelve{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes abre{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes listo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}35%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0}}
@@ -232,6 +244,11 @@ var ICONOS={
   der:'<path d="m9 18 6-6-6-6"/>',
   volver:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   enviar:'<path d="M22 12H6"/><path d="M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z"/>',
+  registrar:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
+  dia:'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+  clientes:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  historial:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  taller:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>',
   excel:'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>'
 };
 /* ico("mic") solo el ícono; ico("mic","con") deja espacio para un texto a la derecha. */
@@ -419,12 +436,12 @@ function renderAsis(){
   if(!el){el=document.createElement("div");el.id="asis";document.body.appendChild(el);}
   if(!ST){el.innerHTML="";return;}
   var prev=document.getElementById("asisTxt"),txt=prev?prev.value:"",foco=prev&&document.activeElement===prev;
-  if(!ASIS.abierto){el.innerHTML='<button class="asis-burbuja" data-a="asis-abrir" aria-label="Preguntarle al asistente">'+ico("chat")+'</button>';return;}
+  if(!ASIS.abierto){var vuelve=ASIS.vuelve;ASIS.vuelve=false;el.innerHTML='<button class="asis-burbuja'+(vuelve?" vuelve":"")+'" data-a="asis-abrir" aria-label="Preguntarle al asistente">'+ico("chat")+'</button>';return;}
   var e=ASIS.estado,h='<div class="asis-panel'+(ASIS.abre?" abre":"")+'" role="dialog" aria-label="Asistente de consultas"><div class="asis-cab"><div><div class="q">Asistente</div><div class="hint">Pregunta por tus registros. Solo lee, no cambia nada.</div></div>'+
     '<button class="x" data-a="asis-cerrar" aria-label="Cerrar asistente">'+ico("cerrar")+'</button></div><div class="asis-chat" id="asisChat">';
   if(!ASIS.chat.length)h+='<div class="hint">Ejemplos: "¿Cuánto facturé este mes?", "¿Qué trabajos tengo abiertos?", "¿Cuánto le he cobrado a Pedro?"</div>';
   ASIS.chat.forEach(function(m){h+='<div class="'+(m.de==="yo"?"asis-q":"asis-a")+(m.nuevo?" nuevo":"")+'">'+(m.voz?ico("mic","con"):"")+esc(m.t)+'</div>';m.nuevo=false;});
-  if(e==="pensando")h+='<div class="asis-a hint">Pensando…</div>';
+  if(e==="pensando")h+='<div class="asis-a pensando" role="status" aria-label="Pensando"><span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span></div>';
   h+='</div><div class="asis-pie">';
   if(e==="grabando")h+='<button class="btn rec on grow" data-a="asis-audio">'+ico("detener","con lleno")+'Detener y preguntar</button>';
   else h+='<input id="asisTxt" class="input grow" placeholder="Escribe tu pregunta" aria-label="Pregunta" data-asis="1"'+(e?" disabled":"")+'>'+
@@ -668,7 +685,7 @@ function render(){
   var nav=document.getElementById("nav");
   if(!nav){nav=document.createElement("nav");nav.id="nav";nav.className="nav";document.body.appendChild(nav);}
   nav.innerHTML='<div class="in" data-ind="nav">'+[["registrar",F&&F.id?"Editando":"Registrar"],["dia","Día"],["clientes","Clientes"],["historial","Historial"],["taller","Taller"]].map(function(x){
-    return '<button class="'+(VIEW===x[0]?"on":"")+'" data-a="nav" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>';
+    return '<button class="'+(VIEW===x[0]?"on":"")+'" data-a="nav" data-v="'+x[0]+'"'+(VIEW===x[0]?' aria-current="page"':'')+'>'+ico(x[0])+'<span>'+x[1]+'</span></button>';}).join("")+'</div>';
   if(VIEW==="registrar")actualizarCalc();
   indicadores();
 }
@@ -702,6 +719,15 @@ function guardar(){
   }).catch(function(e){SAVING=false;render();sonar("error");toast(msgErr(e));});
 }
 function volverClientes(){CLI=null;TRANS="volver";render();window.scrollTo(0,SCROLL["clientes"]||0);}
+/* Cierra el asistente. En la app el panel se achica hacia la burbuja antes de quitarse, y la burbuja reaparece con un rebote. */
+function asisCerrar(){
+  if(!ASIS.abierto||ASIS.cerrando)return;
+  if(ASIS.estado==="grabando"&&ASIS.rec&&ASIS.rec.state!=="inactive"){ASIS.estado="";ASIS.rec.onstop=asisSoltar;ASIS.rec.stop();}
+  var pn=document.querySelector(".asis-panel");
+  function fin(){ASIS.cerrando=false;ASIS.abierto=false;ASIS.vuelve=EN_APP&&MOVIMIENTO;renderAsis();}
+  if(EN_APP&&MOVIMIENTO&&pn){ASIS.cerrando=true;pn.classList.remove("abre");pn.classList.add("cierra");setTimeout(fin,160);}
+  else fin();
+}
 function act(a,ds){
   switch(a){
     case "nav":if(ds.v===VIEW)break;ir(ds.v,"recordar");break;
@@ -717,7 +743,7 @@ function act(a,ds){
     case "guardar":guardar();break;
     case "audio":audioBoton();break;
     case "asis-abrir":ASIS.abierto=true;ASIS.abre=EN_APP;renderAsis();var ai=document.getElementById("asisTxt");if(ai)ai.focus();break;
-    case "asis-cerrar":if(ASIS.estado==="grabando"&&ASIS.rec&&ASIS.rec.state!=="inactive"){ASIS.estado="";ASIS.rec.onstop=asisSoltar;ASIS.rec.stop();}ASIS.abierto=false;renderAsis();break;
+    case "asis-cerrar":asisCerrar();break;
     case "asis-enviar":asisEnviar();break;
     case "asis-audio":asisAudio();break;
     case "cancelar":F=nuevoF();TRANS="volver";ir(VOLVER,"recordar");break;
