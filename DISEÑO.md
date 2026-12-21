@@ -53,6 +53,12 @@ Todo el movimiento va dentro de `@media (prefers-reduced-motion:no-preference)`.
 - Hay un solo botón principal por pantalla.
 - Los colores se toman siempre de las variables de `:root`. No se escriben colores sueltos en el HTML generado.
 
+## Tipografía
+
+- El nombre "Maestranza Espinoza" va en Pacifico (`--font-marca`), centrado, en el encabezado y en la pantalla de carga. Solo el nombre usa esa fuente.
+- Todo lo demás va en Roboto (`--font`): títulos de sección, nombres de clientes, botones y textos.
+- Pacifico está en `fuentes/` con su licencia (SIL Open Font License) y viaja dentro de la app, así que no depende de internet.
+
 ## Selección animada
 
 En los selectores de dos opciones ("Trabajo nuevo / Continuar trabajo", "Mañana / Tarde") y en los chips, el fondo de color se desliza hacia la opción elegida con `--ease-rebote`, en vez de saltar.
