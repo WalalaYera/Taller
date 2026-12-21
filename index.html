@@ -4,19 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#c9501a">
-<title>Registro del Taller</title>
+<title>Maestranza Espinoza</title>
+<link rel="preload" href="fuentes/pacifico-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c9501a'/%3E%3Cpath d='M18 46l14-28 14 28z' fill='none' stroke='white' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 /* Estilo encuesta de una página: tarjetas apiladas, una pregunta por tarjeta, botones grandes. */
+/* Título con la fuente Pacifico (SIL Open Font License, ver fuentes/OFL-Pacifico.txt). Va dentro del repo y de la app: no depende de internet. */
+@font-face{font-family:"Pacifico";font-style:normal;font-weight:400;font-display:swap;src:url("fuentes/pacifico-latin.woff2") format("woff2")}
 :root{
   --bg:#f3efea; --card:#ffffff; --ink:#1d2023; --muted:#646b70; --line:#dcd7d0;
   --accent:#c9501a; --accent-soft:#fbe7dc; --ok:#2b7a4b; --warn:#a8661a; --bad:#b3332b;
   --font:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-marca:"Pacifico","Segoe Script",cursive;
   /* Movimiento (ver DISEÑO.md): toda animación nueva usa estos valores. */
   --dur-rapido:150ms; --dur-base:240ms; --dur-lento:400ms;
   --ease-salida:cubic-bezier(.2,0,0,1); --ease-rebote:cubic-bezier(.34,1.4,.64,1);
   /* Barra de abajo en modo isla: flota a 12 px del borde (más la barra de gestos si el teléfono la informa). */
   --seguro-abajo:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+  /* Barra de estado de Android (hora, batería): la página empieza debajo de ella. */
+  --seguro-arriba:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));
   --isla-abajo:calc(12px + var(--seguro-abajo));
   --sobre-isla:calc(88px + var(--seguro-abajo));
 }
@@ -24,10 +30,13 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
-#app{max-width:640px;margin:0 auto;padding:12px 12px calc(160px + var(--seguro-abajo));display:flex;flex-direction:column;gap:12px}
+#app{max-width:640px;margin:0 auto;padding:calc(12px + var(--seguro-arriba)) 12px calc(160px + var(--seguro-abajo));display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:none;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .head{box-shadow:inset 0 8px 0 var(--accent);padding-top:22px}
 .head h1{margin:0;font-size:1.6rem;font-weight:500}
+.head h1.marca{font-family:var(--font-marca);font-weight:400;font-size:clamp(1.45rem,7.2vw,1.9rem);line-height:1.35;text-align:center;color:var(--ink);letter-spacing:.005em}
+.head .usuario{position:relative;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}
+.head .usuario .sonido{position:absolute;right:0;top:50%;transform:translateY(-50%)}
 .q{font-size:1.05rem;font-weight:500}
 .q .req{color:var(--bad)}
 .hint{font-size:.88rem;color:var(--muted)}
@@ -125,7 +134,7 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
 /* Pantalla de carga: continúa el splash de Android (mismo ícono, mismo lugar, mismo fondo) y suma tres puntos que se mueven. */
 .carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);padding:24px;text-align:center}
 .carga-logo{width:88px;height:88px}
-.carga-t{font-size:1.25rem;font-weight:500;color:var(--ink);margin-top:6px}
+.carga-t{font-family:var(--font-marca);font-size:1.6rem;font-weight:400;line-height:1.35;color:var(--ink);margin-top:2px}
 .puntos{display:flex;gap:8px;height:20px;align-items:center}
 .puntos i{width:10px;height:10px;border-radius:50%;background:var(--accent);opacity:.35}
 .carga-h{color:var(--muted);font-size:.95rem;min-height:1.4em;opacity:0;animation:aparece var(--dur-lento) var(--ease-salida) 4s forwards}
@@ -165,6 +174,7 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
   .en-app button,.en-app .btn{transition:transform var(--dur-rapido) var(--ease-rebote),background-color var(--dur-rapido)}
   .en-app button:active,.en-app .btn:active{transform:scale(.96)}
   .en-app .sonido:active,.en-app .asis-burbuja:active,.en-app .x:active,.en-app .stepper button:active{transform:scale(.9)}
+  .en-app .head .usuario .sonido:active{transform:translateY(-50%) scale(.9)}
   .en-app .list .it:active{transform:none;background:var(--bg)}
   .en-app .listo{animation:listo 1s ease-out forwards}
 }
@@ -184,7 +194,7 @@ th{color:var(--muted);font-weight:500;font-size:.85rem}
 <body>
 <div id="app"><div class="carga" role="status" aria-label="Cargando">
   <svg class="carga-logo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#c9501a"/><path d="M50 29 26 76h48z" fill="none" stroke="#fff" stroke-width="7.5" stroke-linejoin="round"/></svg>
-  <div class="carga-t">Registro del Taller</div>
+  <div class="carga-t">Maestranza Espinoza</div>
   <div class="puntos" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="carga-h">Conectando con la planilla…</div>
 </div></div>
@@ -291,7 +301,7 @@ function animListo(){
 }
 function botonSonido(){return '<button class="sonido" data-a="sonido" aria-label="'+(SONIDO?"Silenciar sonidos":"Activar sonidos")+'">'+ico(SONIDO?"sonido":"silencio")+'</button>';}
 function pantallaEnlace(msg){
-  document.getElementById("app").innerHTML='<div class="card head"><h1>Registro del Taller</h1></div><div class="card"><label class="q" for="fEnl">Pega tu enlace personal</label>'+
+  document.getElementById("app").innerHTML='<div class="card head"><h1 class="marca">Maestranza Espinoza</h1></div><div class="card"><label class="q" for="fEnl">Pega tu enlace personal</label>'+
     '<div class="hint">'+esc(msg||"Es el mismo enlace con el que abres el registro en el navegador. Se pide una sola vez.")+'</div>'+
     '<input id="fEnl" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…?k=…">'+
     '<button class="btn primary" id="bEnl">Entrar</button></div>';
@@ -672,8 +682,8 @@ function render(){
   if(AUDIO.estado==="grabando"&&VIEW!=="registrar"&&AUDIO.rec&&AUDIO.rec.state!=="inactive")AUDIO.rec.stop();
   var app=document.getElementById("app");
   var cuerpo=VIEW==="dia"?vDia():VIEW==="clientes"?vClientes():VIEW==="historial"?vHistorial():VIEW==="taller"?vTaller():vRegistrar();
-  var cab=(VIEW==="clientes"&&CLI)?"":EN_APP?'<div class="card head"><div class="row between"><h1>Registro del Taller</h1>'+botonSonido()+'</div><div class="hint">'+esc(ST.usuario)+'</div></div>':
-    '<div class="card head"><h1>Registro del Taller</h1><div class="hint">'+esc(ST.usuario)+'</div></div>';
+  var cab=(VIEW==="clientes"&&CLI)?"":EN_APP?'<div class="card head"><h1 class="marca">Maestranza Espinoza</h1><div class="hint usuario">'+esc(ST.usuario)+botonSonido()+'</div></div>':
+    '<div class="card head"><h1 class="marca">Maestranza Espinoza</h1><div class="hint usuario">'+esc(ST.usuario)+'</div></div>';
   /* La clase de animación se quita en cada repintado: así un repintado normal no vuelve a animar las tarjetas. */
   app.classList.remove("anim","desliza-d","desliza-i","adentro","volver","entrada");
   app.innerHTML=cab+cuerpo;
@@ -789,7 +799,7 @@ document.addEventListener("change",function(e){var t=e.target;
 
 /* ---------- inicio ---------- */
 function pantallaError(titulo,texto,reintentar){
-  document.getElementById("app").innerHTML='<div class="card head"><h1>Registro del Taller</h1></div><div class="card"><div class="q">'+esc(titulo)+'</div><div class="hint">'+esc(texto)+'</div>'+
+  document.getElementById("app").innerHTML='<div class="card head"><h1 class="marca">Maestranza Espinoza</h1></div><div class="card"><div class="q">'+esc(titulo)+'</div><div class="hint">'+esc(texto)+'</div>'+
     (reintentar?'<button class="btn" id="reint">Reintentar</button>':'')+'</div>';
   var b=document.getElementById("reint");if(b)b.onclick=cargar;
 }
