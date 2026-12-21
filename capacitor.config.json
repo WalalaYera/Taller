@@ -1,0 +1,8 @@
+{
+  "appId": "cl.walalayera.taller",
+  "appName": "Taller",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f3efea"
+  }
+}
