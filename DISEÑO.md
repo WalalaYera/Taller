@@ -59,7 +59,8 @@ En los selectores de dos opciones ("Trabajo nuevo / Continuar trabajo", "Mañana
 
 ## Carga
 
-- No se muestra el texto "Cargando…" en el lugar del contenido. Se muestran bloques que laten con la forma de las tarjetas que van a llegar.
+- **Al abrir la app:** una pantalla de carga que continúa el splash de Android (mismo ícono, mismo fondo, mismo lugar), con el nombre de la app y tres puntos que se mueven en ola. Si tarda más de 4 s aparece "Conectando con la planilla…". Con "reducir movimiento" los puntos solo cambian de intensidad.
+- **Dentro de un apartado** (por ejemplo, al pedir más datos): no se reemplaza el contenido por "Cargando…". Se muestran bloques que laten con la forma de las tarjetas que van a llegar.
 - El encabezado y la barra de abajo aparecen de inmediato: no esperan a los datos.
 - Los bloques laten lento (900 ms) y todos al mismo ritmo, para que la pantalla no parpadee.
 - Al llegar los datos, nada salta de lugar: los bloques ocupan el mismo espacio que el contenido real.
