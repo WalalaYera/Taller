@@ -59,6 +59,12 @@ Todo el movimiento va dentro de `@media (prefers-reduced-motion:no-preference)`.
 - Todo lo demás va en Roboto (`--font`): títulos de sección, nombres de clientes, botones y textos.
 - Pacifico está en `fuentes/` con su licencia (SIL Open Font License) y viaja dentro de la app, así que no depende de internet.
 
+## Ícono
+
+- El ícono es el logo de la maestranza sin el círculo, negro sobre blanco. El mismo dibujo va en el teléfono, el splash, la pantalla de carga y la pestaña del navegador.
+- En Android es adaptable: fondo y dibujo van separados, y cada teléfono recorta la forma (cuadrado redondeado, círculo u otra). El dibujo se mantiene dentro de la zona segura.
+- `icono.svg` es la versión cuadrada con bordes redondeados. Android usa `drawable/ic_launcher_foreground.xml`.
+
 ## Selección animada
 
 En los selectores de dos opciones ("Trabajo nuevo / Continuar trabajo", "Mañana / Tarde") y en los chips, el fondo de color se desliza hacia la opción elegida con `--ease-rebote`, en vez de saltar.
