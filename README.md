@@ -33,7 +33,7 @@ En la app, **Ajustes** (el engranaje de arriba) → **Buscar actualización** co
 
 Actions firma todos los APK con la misma clave, guardada en los Secrets `ANDROID_KEYSTORE_BASE64` (el archivo en base64) y `ANDROID_KEYSTORE_PASSWORD`. El alias es `taller`. La clave nunca va en el repo.
 
-GitHub no permite leer un Secret después de guardarlo: hay que tener una copia de la clave y su contraseña en otro lugar. Si se pierden, no se puede actualizar la app instalada sin desinstalarla.
+GitHub no permite leer un Secret después de guardarlo: hay que tener una copia de la clave y su contraseña en otro lugar. [FIRMA.md](FIRMA.md) dice dónde está esa copia. Si se pierden, no se puede actualizar la app instalada sin desinstalarla.
 
 Huella SHA-256 del certificado, para comprobar un APK:
 
