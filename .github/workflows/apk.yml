@@ -20,7 +20,8 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # solo para adjuntar el APK a una release publicada
+      contents: write   # solo al publicar una release: adjuntar el APK y actualizar version.json
+      pages: write      # publicar version.json en la página web
     timeout-minutes: 30
     env:
       # Los PR desde copias del repo (forks) no reciben los Secrets: ahí se compila con firma de prueba.
@@ -100,3 +101,25 @@ jobs:
         run: |
           cp Taller.apk "Taller-${TAG}.apk"
           gh release upload "$TAG" "Taller-${TAG}.apk" --clobber
+
+      # "Buscar actualización" de la app lee version.json desde la página web.
+      # Va después de adjuntar el APK, para no anunciar una descarga que todavía no existe.
+      - name: Anunciar la versión a la app
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${TAG#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::warning::La etiqueta $TAG no es un número de versión: la app no la va a ofrecer."; exit 0
+          fi
+          RUTA="repos/$GITHUB_REPOSITORY/contents/version.json"
+          read -r SHA ANTES <<< "$(gh api "$RUTA?ref=main" --jq '"\(.sha) \(.content | @base64d | fromjson | .version)"')"
+          if [ "$ANTES" = "$VERSION" ] || [ "$(printf '%s\n' "$ANTES" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
+            echo "version.json ya anuncia $ANTES; no se cambia."; exit 0
+          fi
+          printf '{\n  "version": "%s",\n  "apk": "https://github.com/%s/releases/download/%s/Taller-%s.apk"\n}\n' "$VERSION" "$GITHUB_REPOSITORY" "$TAG" "$TAG" > version.json
+          gh api -X PUT "$RUTA" -f message="Anunciar la versión $VERSION a la app" -f branch=main -f sha="$SHA" -f content="$(base64 -w0 version.json)" --jq .commit.sha
+          # Un commit hecho por Actions puede no publicar la página solo: se pide aquí.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status

@@ -355,27 +355,25 @@ function ponerLetra(v){
     document.getElementById("ajNormal").style.visibility=LETRA===LETRA_NORMAL?"hidden":"";}
   if(ST){IND={};ajustarAncho();indicadores();}
 }
-var REPO="WalalaYera/Taller", VERSION="";
+var REPO="WalalaYera/Taller", URL_VERSION="https://walalayera.github.io/Taller/version.json", VERSION="";
 /* Compara "0.2.10" con "0.2.9" número a número. Devuelve >0 si a es más nueva. */
 function compararVersion(a,b){
   a=a.split(".");b=b.split(".");
   for(var i=0;i<Math.max(a.length,b.length);i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}
   return 0;
 }
-/* Lee las releases públicas de GitHub. No envía ningún dato del usuario. */
+/* Lee version.json de la página web del taller: lo actualiza GitHub Actions al publicar cada release.
+   No usa la API de GitHub porque limita las consultas por conexión a internet. No envía ningún dato del usuario. */
 function buscarActualizacion(){
   if(AJ.act&&AJ.act.buscando)return;
   AJ.act={buscando:true};renderAjustes();
   var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},15000);
   Promise.all([window.Capacitor.Plugins.App.getInfo(),
-    fetch("https://api.github.com/repos/"+REPO+"/releases?per_page=20",{signal:ctl.signal,cache:"no-store"}).then(function(x){if(!x.ok)throw new Error("HTTP "+x.status);return x.json();})
+    fetch(URL_VERSION+"?t="+Date.now(),{signal:ctl.signal,cache:"no-store"}).then(function(x){if(!x.ok)throw new Error("HTTP "+x.status);return x.json();})
   ]).then(function(d){
-    VERSION=d[0].version;var mejor=null;
-    d[1].forEach(function(l){
-      var v=String(l.tag_name||"").replace(/^v/,"");if(l.draft||!/^\d+(\.\d+)*$/.test(v))return;
-      var apk=(l.assets||[]).filter(function(a){return /\.apk$/.test(a.name)&&String(a.browser_download_url).indexOf("https://github.com/"+REPO+"/releases/download/")===0;})[0];
-      if(apk&&(!mejor||compararVersion(v,mejor.v)>0))mejor={v:v,url:apk.browser_download_url};});
-    AJ.act=mejor&&compararVersion(mejor.v,VERSION)>0?{nueva:mejor}:{aldia:true};
+    VERSION=d[0].version;var v=String(d[1].version),url=String(d[1].apk);
+    if(!/^\d+(\.\d+)*$/.test(v)||url.indexOf("https://github.com/"+REPO+"/releases/download/")!==0)throw new Error("version.json no válido");
+    AJ.act=compararVersion(v,VERSION)>0?{nueva:{v:v,url:url}}:{aldia:true};
   }).catch(function(){AJ.act={error:true};}).then(function(){clearTimeout(t);renderAjustes();});
 }
 function vActualizacion(){
