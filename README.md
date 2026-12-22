@@ -23,7 +23,21 @@ Cada cambio en `main` (y cada PR) compila la app en GitHub Actions:
 2. Abajo, en **Artifacts**, descarga **Taller-apk** (es un .zip con `Taller.apk` adentro).
 3. Pasa `Taller.apk` al teléfono, ábrelo y acepta instalar desde esa fuente.
 
-Es un APK de prueba (firma "debug"). Cada compilación usa una firma distinta, así que para actualizar hay que desinstalar la versión anterior y volver a pegar el enlace.
+### Actualizar
+
+Baja el APK nuevo e instálalo encima del anterior: el enlace y los ajustes se conservan. Las versiones 0.1, 0.2 y 0.2.1 usaban firma de prueba, así que desde ellas hay que desinstalar una última vez y volver a pegar el enlace.
+
+### Firma
+
+Actions firma todos los APK con la misma clave, guardada en los Secrets `ANDROID_KEYSTORE_BASE64` (el archivo en base64) y `ANDROID_KEYSTORE_PASSWORD`. El alias es `taller`. La clave nunca va en el repo.
+
+GitHub no permite leer un Secret después de guardarlo: hay que tener una copia de la clave y su contraseña en otro lugar. Si se pierden, no se puede actualizar la app instalada sin desinstalarla.
+
+Huella SHA-256 del certificado, para comprobar un APK:
+
+`ED:12:E2:F0:75:4A:CE:9A:FA:8A:73:27:02:92:BD:ED:B2:AC:A0:0F:17:F2:8F:1B:0F:1C:FA:99:EA:39:62:58`
+
+`versionCode` sube solo en cada compilación. `versionName` se cambia a mano en `android/app/build.gradle` antes de publicar una release.
 
 ### Compilar en el computador (opcional)
 
