@@ -72,6 +72,13 @@ Todo el movimiento va dentro de `@media (prefers-reduced-motion:no-preference)`.
 - Una tabla que no cabe se muestra apilada: cada fila es un bloque con sus datos hacia abajo.
 - Los nombres largos se cortan en varias líneas. Nunca se achica la letra del contenido para que quepa; solo la de la barra de abajo.
 
+## Ajustes
+
+- El botón de engranaje, junto al de sonido, abre una ventana que sale del encabezado. Se cierra con la ✕, tocando afuera o con Atrás.
+- El tamaño de letra se elige de 14 a 28 px (normal: 18) y queda guardado en el teléfono. Todo tamaño de texto de lectura se multiplica por `--letra`.
+- La letra de la ventana no cambia con el ajuste, para que el control no se mueva bajo el dedo.
+- La revisión de actualizaciones aparece solo en la app y solo consulta cuando se toca el botón.
+
 ## Selección animada
 
 En los selectores de dos opciones ("Trabajo nuevo / Continuar trabajo", "Mañana / Tarde") y en los chips, el fondo de color se desliza hacia la opción elegida con `--ease-rebote`, en vez de saltar.

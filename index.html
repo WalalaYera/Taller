@@ -15,6 +15,8 @@
   --bg:#f3efea; --card:#ffffff; --ink:#1d2023; --muted:#646b70; --line:#dcd7d0;
   --accent:#c9501a; --accent-soft:#fbe7dc; --ok:#2b7a4b; --warn:#a8661a; --bad:#b3332b;
   --font:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;
+  /* Tamaño de letra elegido en Ajustes: 1 es el normal (texto general de 18 px). */
+  --letra:1;
   --font-marca:"Pacifico","Segoe Script",cursive;
   /* Movimiento (ver DISEÑO.md): toda animación nueva usa estos valores. */
   --dur-rapido:150ms; --dur-base:240ms; --dur-lento:400ms;
@@ -28,19 +30,20 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.4;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:calc(18px*var(--letra));line-height:1.4;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
 #app{max-width:640px;margin:0 auto;padding:calc(12px + var(--seguro-arriba)) 12px calc(160px + var(--seguro-abajo));display:flex;flex-direction:column;gap:12px;overflow-x:clip}
 .card{background:var(--card);border:none;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .head{box-shadow:inset 0 8px 0 var(--accent);padding-top:22px}
 .head h1{margin:0;font-size:1.6rem;font-weight:500}
 .head h1.marca{font-family:var(--font-marca);font-weight:400;font-size:clamp(1.45rem,7.2vw,1.9rem);line-height:1.35;text-align:center;color:var(--ink);letter-spacing:.005em}
-.head .usuario{position:relative;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}
-.head .usuario .sonido{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-.q{font-size:1.175rem;font-weight:500}
+.head .usuario{min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(max-content,1fr);align-items:center;gap:8px;text-align:center}
+.head .usuario .nombre{grid-column:2}
+.head .usuario .botones{grid-column:3;display:flex;gap:8px;justify-content:flex-end}
+.q{font-size:calc(1.175rem*var(--letra));font-weight:500}
 .q .req{color:var(--bad)}
-.hint{font-size:1rem;color:var(--muted)}
-.input,select.input{width:100%;min-height:48px;border:none;border-bottom:1.5px solid var(--line);background:transparent;padding:8px 2px;font-size:1.175rem;border-radius:0}
+.hint{font-size:calc(1rem*var(--letra));color:var(--muted)}
+.input,select.input{width:100%;min-height:48px;border:none;border-bottom:1.5px solid var(--line);background:transparent;padding:8px 2px;font-size:calc(1.175rem*var(--letra));border-radius:0}
 .input:focus{outline:none;border-bottom:2px solid var(--accent)}
 .input[readonly]{color:var(--muted)}
 textarea.input{min-height:64px;resize:vertical}
@@ -52,11 +55,11 @@ select.input{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;
 .grow{flex:1;min-width:0}
 .wrap{flex-wrap:wrap}
 .btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:500;cursor:pointer}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:1.225rem;min-height:56px;border-radius:999px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:calc(1.225rem*var(--letra));min-height:56px;border-radius:999px}
 /* Flechas de día y mes: angostas, para dejarle el espacio a la fecha. */
 .btn.flecha{padding:8px 12px}
 .btn.link{border:none;background:none;color:var(--accent);padding:4px 0;min-height:36px}
-.btn.rec{border-color:var(--accent);color:var(--accent);font-size:1.175rem}
+.btn.rec{border-color:var(--accent);color:var(--accent);font-size:calc(1.175rem*var(--letra))}
 .btn.rec.on{background:var(--bad);border-color:var(--bad);color:#fff}
 .asis-burbuja{position:fixed;right:16px;bottom:var(--sobre-isla);width:56px;height:56px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1.6rem;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:7;cursor:pointer}
 .asis-panel{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--seguro-abajo));margin:0 auto;max-width:616px;max-height:70vh;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:8;display:flex;flex-direction:column}
@@ -78,13 +81,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .chip.on{border-color:transparent;color:var(--bg)}
 .mat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 40px;gap:4px 8px;align-items:end;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .mat .input:first-child{grid-column:1/-1}
-.mat .input{min-height:44px;font-size:1.125rem}
+.mat .input{min-height:44px;font-size:calc(1.125rem*var(--letra))}
 .x{width:40px;height:44px;padding:0;flex:none;border:none;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
 .stepper{display:flex;align-items:center;gap:8px}
 .stepper button{width:56px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:1.15rem;font-weight:700;cursor:pointer}
 .stepper input{width:90px;min-width:0;text-align:center;font-size:1.5rem;font-weight:500}
 .num{font-variant-numeric:tabular-nums}
-.money{font-size:1.15rem}
+.money{font-size:calc(1.15rem*var(--letra))}
 .total{font-size:2rem;font-weight:500}
 .check{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
 .check input{width:26px;height:26px;accent-color:var(--accent)}
@@ -104,13 +107,13 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.8rem;font-weight:500;border:1px solid var(--line);white-space:nowrap}
 .pill.open{border-color:var(--accent);background:var(--accent-soft)}
 .pill.ok{border-color:var(--ok);color:var(--ok)}
-.sec{font-size:.975rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;margin:6px 2px 0}
+.sec{font-size:calc(.975rem*var(--letra));text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500;margin:6px 2px 0}
 .jhead{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
-.jhead b{font-size:1.15rem}
+.jhead b{font-size:calc(1.15rem*var(--letra))}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-size:1.075rem}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;font-size:calc(1.075rem*var(--letra))}
 th:first-child,td:first-child{text-align:left}
-th{color:var(--muted);font-weight:500;font-size:.975rem}
+th{color:var(--muted);font-weight:500;font-size:calc(.975rem*var(--letra))}
 .tablewrap{overflow-x:auto}
 /* Tabla que no cabe a lo ancho (la clase la pone ajustarAncho): cada fila pasa a ser un bloque con sus datos hacia abajo. */
 .apilada thead{display:none}
@@ -137,6 +140,15 @@ th{color:var(--muted);font-weight:500;font-size:.975rem}
 .chips .ind{background:var(--ink);border-radius:999px}
 .nav .ind{background:var(--accent-soft);border-radius:999px}
 .ind.mueve{transition:transform var(--dur-base) var(--ease-rebote),width var(--dur-base) var(--ease-rebote),height var(--dur-base) var(--ease-rebote)}
+/* Ventana de ajustes: sale del botón del encabezado. Su letra no cambia con el ajuste, para que el control no se mueva bajo el dedo. */
+.ajustes{--letra:1;font-size:18px;position:fixed;left:12px;right:12px;margin:0 auto;max-width:616px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:8;overflow-y:auto}
+.ajustes .cuerpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.ajustes .cuerpo+.cuerpo{border-top:1px solid var(--line)}
+.desliza{display:flex;align-items:center;gap:8px}
+.desliza input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--accent)}
+.desliza button{width:48px;height:48px;flex:none;padding:0;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.desliza button:disabled{opacity:.4}
+.ajustes a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
 /* Íconos Lucide (lucide.dev, licencia ISC) dibujados como SVG en línea: se ven igual en la web y en la app. */
 .ic{width:1.25em;height:1.25em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ic.con{margin-right:.4em}
@@ -185,13 +197,14 @@ th{color:var(--muted);font-weight:500;font-size:.975rem}
   .en-app #app.anim>*:nth-child(n+6){animation-delay:175ms}
   .en-app .asis-panel.abre{animation:abre var(--dur-base) var(--ease-salida);transform-origin:calc(100% - 44px) 100%}
   .en-app .asis-panel.cierra{animation:cierra var(--dur-rapido) var(--ease-salida) forwards;transform-origin:calc(100% - 44px) 100%}
+  .en-app .ajustes.abre{animation:abre-abajo var(--dur-base) var(--ease-salida);transform-origin:calc(100% - 40px) 0}
+  .en-app .ajustes.cierra{animation:cierra-abajo var(--dur-rapido) var(--ease-salida) forwards;transform-origin:calc(100% - 40px) 0}
   .en-app .asis-burbuja.vuelve{animation:vuelve var(--dur-base) var(--ease-rebote)}
   .en-app .toast{animation:toastSube var(--dur-rapido) var(--ease-salida)}
   /* Respuesta al toque: el botón se achica un poco y vuelve con rebote. Solo cambia transform, nunca el espacio que ocupa. */
   .en-app button,.en-app .btn{transition:transform var(--dur-rapido) var(--ease-rebote),background-color var(--dur-rapido)}
   .en-app button:active,.en-app .btn:active{transform:scale(.96)}
-  .en-app .sonido:active,.en-app .asis-burbuja:active,.en-app .x:active,.en-app .stepper button:active{transform:scale(.9)}
-  .en-app .head .usuario .sonido:active{transform:translateY(-50%) scale(.9)}
+  .en-app .sonido:active,.en-app .desliza button:active,.en-app .asis-burbuja:active,.en-app .x:active,.en-app .stepper button:active{transform:scale(.9)}
   .en-app .list .it:active{transform:none;background:var(--bg)}
   .en-app .listo{animation:listo 1s ease-out forwards}
 }
@@ -202,6 +215,8 @@ th{color:var(--muted);font-weight:500;font-size:.975rem}
 @keyframes volverA{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes toastSube{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes cierra{to{opacity:0;transform:translateY(12px) scale(.92)}}
+@keyframes abre-abajo{from{opacity:0;transform:translateY(-12px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes cierra-abajo{to{opacity:0;transform:translateY(-12px) scale(.92)}}
 @keyframes vuelve{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes abre{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -260,6 +275,11 @@ function regsTrabajo(id){return ST.registros.filter(function(r){return r.trabajo
 
 /* ---------- íconos Lucide (lucide.dev, licencia ISC) ---------- */
 var ICONOS={
+  ajustes:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  menos:'<path d="M5 12h14"/>',
+  mas:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  bajar:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  buscar:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   mic:'<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
   detener:'<rect width="18" height="18" x="3" y="3" rx="2"/>',
   sonido:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
@@ -315,6 +335,85 @@ function animListo(){
   if(!EN_APP)return;
   var el=document.createElement("div");el.className="listo";el.setAttribute("aria-hidden","true");el.innerHTML=ico("check");
   document.body.appendChild(el);setTimeout(function(){el.remove();},1000);
+}
+function botonAjustes(){return '<button class="sonido" data-a="ajustes" aria-haspopup="dialog" aria-label="Ajustes">'+ico("ajustes")+'</button>';}
+/* ---------- ajustes: tamaño de letra y actualizaciones ---------- */
+/* El tamaño se guarda en px del texto general; lo demás crece en la misma proporción. */
+var LETRA_MIN=14, LETRA_MAX=28, LETRA_NORMAL=18, LETRA=LETRA_NORMAL;
+var AJ={abierto:false,cerrando:false,arriba:0,act:""};
+try{var lg=parseFloat(localStorage.getItem("taller_letra"));if(lg>=LETRA_MIN&&lg<=LETRA_MAX)LETRA=lg;}catch(e){}
+function letraTxt(){return String(LETRA).replace(".",",")+" px"+(LETRA===LETRA_NORMAL?" (normal)":"");}
+function aplicarLetra(){document.documentElement.style.setProperty("--letra",LETRA/LETRA_NORMAL);}
+aplicarLetra();
+/* Cambia el tamaño sin repintar: así el control deslizante no se corta mientras se arrastra. */
+function ponerLetra(v){
+  LETRA=Math.min(LETRA_MAX,Math.max(LETRA_MIN,Math.round(v*2)/2));aplicarLetra();
+  try{localStorage.setItem("taller_letra",LETRA);}catch(e){}
+  var e=document.getElementById("ajLetra");
+  if(e){e.value=LETRA;e.setAttribute("aria-valuetext",letraTxt());document.getElementById("ajLetraV").textContent=letraTxt();
+    document.getElementById("ajMenos").disabled=LETRA<=LETRA_MIN;document.getElementById("ajMas").disabled=LETRA>=LETRA_MAX;
+    document.getElementById("ajNormal").style.visibility=LETRA===LETRA_NORMAL?"hidden":"";}
+  if(ST){IND={};ajustarAncho();indicadores();}
+}
+var REPO="WalalaYera/Taller", VERSION="";
+/* Compara "0.2.10" con "0.2.9" número a número. Devuelve >0 si a es más nueva. */
+function compararVersion(a,b){
+  a=a.split(".");b=b.split(".");
+  for(var i=0;i<Math.max(a.length,b.length);i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}
+  return 0;
+}
+/* Lee las releases públicas de GitHub. No envía ningún dato del usuario. */
+function buscarActualizacion(){
+  if(AJ.act&&AJ.act.buscando)return;
+  AJ.act={buscando:true};renderAjustes();
+  var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},15000);
+  Promise.all([window.Capacitor.Plugins.App.getInfo(),
+    fetch("https://api.github.com/repos/"+REPO+"/releases?per_page=20",{signal:ctl.signal,cache:"no-store"}).then(function(x){if(!x.ok)throw new Error("HTTP "+x.status);return x.json();})
+  ]).then(function(d){
+    VERSION=d[0].version;var mejor=null;
+    d[1].forEach(function(l){
+      var v=String(l.tag_name||"").replace(/^v/,"");if(l.draft||!/^\d+(\.\d+)*$/.test(v))return;
+      var apk=(l.assets||[]).filter(function(a){return /\.apk$/.test(a.name)&&String(a.browser_download_url).indexOf("https://github.com/"+REPO+"/releases/download/")===0;})[0];
+      if(apk&&(!mejor||compararVersion(v,mejor.v)>0))mejor={v:v,url:apk.browser_download_url};});
+    AJ.act=mejor&&compararVersion(mejor.v,VERSION)>0?{nueva:mejor}:{aldia:true};
+  }).catch(function(){AJ.act={error:true};}).then(function(){clearTimeout(t);renderAjustes();});
+}
+function vActualizacion(){
+  var a=AJ.act||{},h='<div class="cuerpo"><div class="q">Actualizaciones</div>'+(VERSION?'<div class="hint">Versión instalada: '+esc(VERSION)+'</div>':'')+'<div role="status">';
+  if(a.nueva)h+='Hay una versión nueva: <b>'+esc(a.nueva.v)+'</b>';
+  else if(a.aldia)h+='Tienes la última versión.';
+  else if(a.error)h+='No se pudo revisar. Comprueba tu conexión e intenta de nuevo.';
+  h+='</div>';
+  if(a.nueva)return h+'<a class="btn primary" href="'+esc(a.nueva.url)+'" target="_blank" rel="noopener">'+ico("bajar","con")+'Descargar '+esc(a.nueva.v)+'</a><div class="hint">Se abre en el navegador. Cuando termine de bajar, abre el archivo e instálalo encima, sin desinstalar.</div></div>';
+  return h+'<button class="btn" data-a="aj-buscar"'+(a.buscando?" disabled":"")+'>'+(a.buscando?"Buscando…":ico("buscar","con")+"Buscar actualización")+'</button></div>';
+}
+function renderAjustes(){
+  var el=document.getElementById("ajustes");
+  if(!el){el=document.createElement("div");el.id="ajustes";document.body.appendChild(el);}
+  if(!AJ.abierto){el.innerHTML="";return;}
+  var abre=!el.firstChild;
+  el.innerHTML='<div class="ajustes'+(abre&&EN_APP?" abre":"")+'" role="dialog" aria-label="Ajustes" style="top:'+AJ.arriba+'px;max-height:calc(100vh - '+(AJ.arriba+12)+'px - var(--seguro-abajo))">'+
+    '<div class="asis-cab"><div class="q">Ajustes</div><button class="x" data-a="ajustes" aria-label="Cerrar ajustes">'+ico("cerrar")+'</button></div>'+
+    '<div class="cuerpo"><div class="row between"><label class="q" for="ajLetra">Tamaño de letra</label><span class="num" id="ajLetraV"></span></div>'+
+    '<div class="desliza"><button id="ajMenos" data-a="aj-letra" data-d="-0.5" aria-label="Letra un poco más chica">'+ico("menos")+'</button>'+
+    '<input id="ajLetra" type="range" min="'+LETRA_MIN+'" max="'+LETRA_MAX+'" step="0.5" value="'+LETRA+'">'+
+    '<button id="ajMas" data-a="aj-letra" data-d="0.5" aria-label="Letra un poco más grande">'+ico("mas")+'</button></div>'+
+    '<button class="btn link" id="ajNormal" data-a="aj-normal" style="align-self:flex-start">Volver al tamaño normal</button></div>'+
+    (EN_APP?vActualizacion():"")+'</div>';
+  ponerLetra(LETRA);
+}
+function ajustesAbrir(b){
+  if(ASIS.abierto)asisCerrar();
+  var q=b.getBoundingClientRect();AJ.abierto=true;AJ.act="";
+  AJ.arriba=Math.round(Math.max(12,Math.min(q.bottom+8,window.innerHeight*.45)));
+  renderAjustes();
+  if(EN_APP&&!VERSION)try{window.Capacitor.Plugins.App.getInfo().then(function(d){VERSION=d.version;if(AJ.abierto&&!AJ.act)renderAjustes();}).catch(function(){});}catch(e){}
+}
+function ajustesCerrar(){
+  if(!AJ.abierto||AJ.cerrando)return;
+  var p=document.querySelector(".ajustes");
+  function fin(){AJ.cerrando=false;AJ.abierto=false;renderAjustes();}
+  if(EN_APP&&MOVIMIENTO&&p){AJ.cerrando=true;p.classList.remove("abre");p.classList.add("cierra");setTimeout(fin,160);}else fin();
 }
 function botonSonido(){return '<button class="sonido" data-a="sonido" aria-label="'+(SONIDO?"Silenciar sonidos":"Activar sonidos")+'">'+ico(SONIDO?"sonido":"silencio")+'</button>';}
 function pantallaEnlace(msg){
@@ -708,8 +807,8 @@ function render(){
   if(AUDIO.estado==="grabando"&&VIEW!=="registrar"&&AUDIO.rec&&AUDIO.rec.state!=="inactive")AUDIO.rec.stop();
   var app=document.getElementById("app");
   var cuerpo=VIEW==="dia"?vDia():VIEW==="clientes"?vClientes():VIEW==="historial"?vHistorial():VIEW==="taller"?vTaller():vRegistrar();
-  var cab=(VIEW==="clientes"&&CLI)?"":EN_APP?'<div class="card head"><h1 class="marca">Maestranza Espinoza</h1><div class="hint usuario">'+esc(ST.usuario)+botonSonido()+'</div></div>':
-    '<div class="card head"><h1 class="marca">Maestranza Espinoza</h1><div class="hint usuario">'+esc(ST.usuario)+'</div></div>';
+  var cab=(VIEW==="clientes"&&CLI)?"":EN_APP?'<div class="card head"><h1 class="marca">Maestranza Espinoza</h1><div class="hint usuario"><span class="nombre">'+esc(ST.usuario)+'</span><span class="botones">'+botonAjustes()+botonSonido()+'</span></div></div>':
+    '<div class="card head"><h1 class="marca">Maestranza Espinoza</h1><div class="hint usuario"><span class="nombre">'+esc(ST.usuario)+'</span><span class="botones">'+botonAjustes()+'</span></div></div>';
   /* La clase de animación se quita en cada repintado: así un repintado normal no vuelve a animar las tarjetas. */
   app.classList.remove("anim","desliza-d","desliza-i","adentro","volver","entrada");
   app.innerHTML=cab+cuerpo;
@@ -798,13 +897,21 @@ function act(a,ds){
       srv("exportarExcel",K).then(function(url){EXPORTANDO=false;EXPORT=url;render();}).catch(function(e){EXPORTANDO=false;render();toast(msgErr(e));});break;
     case "tmes":TMES=moverMes(TMES,Number(ds.n));render();break;
     case "tusr":TUSR=ds.v;render();break;
+    case "ajustes":if(AJ.abierto)ajustesCerrar();else ajustesAbrir(document.querySelector('.head [data-a="ajustes"]'));break;
+    case "aj-letra":ponerLetra(LETRA+Number(ds.d));break;
+    case "aj-normal":ponerLetra(LETRA_NORMAL);break;
+    case "aj-buscar":buscarActualizacion();break;
     case "sonido":SONIDO=!SONIDO;try{localStorage.setItem("taller_sonido",SONIDO?"1":"0");}catch(e){}render();sonar("respuesta");break;
   }
 }
 window.addEventListener("resize",function(){IND={};if(ST){ajustarAncho();indicadores();}});
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.disabled)return;e.preventDefault();act(b.dataset.a,b.dataset);});
+/* Tocar fuera de la ventana de ajustes la cierra. */
+document.addEventListener("pointerdown",function(e){if(AJ.abierto&&!e.target.closest('#ajustes,[data-a="ajustes"]'))ajustesCerrar();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")ajustesCerrar();});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="asisTxt"){e.preventDefault();asisEnviar();}});
 document.addEventListener("input",function(e){var t=e.target,k=t.dataset.f;
+  if(t.id==="ajLetra"){ponerLetra(Number(t.value));return;}
   if(k){
     if(k==="horas")F.horas=Math.max(0,Number(String(t.value).replace(",","."))||0);
     else if(k==="cobro"){F.cobro=t.value;F.cobroManual=String(t.value).trim()!=="";}
@@ -847,6 +954,7 @@ if(EN_APP&&!K)pantallaEnlace();else cargar();
 /* Botón Atrás de Android: cierra el asistente o vuelve a Registrar antes de salir, para no perder lo escrito. */
 if(EN_APP){try{var CAPAPP=window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(CAPAPP)CAPAPP.addListener("backButton",function(){
+    if(AJ.abierto){ajustesCerrar();return;}
     if(ASIS.abierto){act("asis-cerrar",{});return;}
     if(ST&&VIEW==="registrar"&&F&&F.id){act("cancelar",{});return;}
     if(ST&&VIEW==="clientes"&&CLI){volverClientes();return;}

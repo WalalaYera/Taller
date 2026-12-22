@@ -27,6 +27,8 @@ Cada cambio en `main` (y cada PR) compila la app en GitHub Actions:
 
 Baja el APK nuevo e instálalo encima del anterior: el enlace y los ajustes se conservan. Las versiones 0.1, 0.2 y 0.2.1 usaban firma de prueba, así que desde ellas hay que desinstalar una última vez y volver a pegar el enlace.
 
+En la app, **Ajustes** (el engranaje de arriba) → **Buscar actualización** compara la versión instalada con las releases de este repo y ofrece descargar la más nueva. Para que funcione, la etiqueta de la release debe ser el número de versión (por ejemplo `0.2.4`), igual al `versionName`, y la release debe tener el `.apk` adjunto.
+
 ### Firma
 
 Actions firma todos los APK con la misma clave, guardada en los Secrets `ANDROID_KEYSTORE_BASE64` (el archivo en base64) y `ANDROID_KEYSTORE_PASSWORD`. El alias es `taller`. La clave nunca va en el repo.
