@@ -4,4 +4,4 @@ App Android de **Registro del Taller**, versión de prueba. La página web sigue
 
 **Qué trae:** registrar trabajos, dictar con la voz, el asistente 💬 y exportar a Excel, igual que la web, más sonidos cortos (botón 🔊 para silenciar) y un par de animaciones.
 
-Es un APK de prueba (firma debug): para actualizar a una versión nueva hay que desinstalar la anterior. El APK no lleva claves ni enlaces personales.
+**Actualizar:** instala el APK nuevo encima del anterior; el enlace se conserva. Si tienes la 0.1, 0.2 o 0.2.1, desinstálala antes una última vez. El APK no lleva claves ni enlaces personales.

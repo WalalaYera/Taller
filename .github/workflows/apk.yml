@@ -1,4 +1,6 @@
-# Compila la app Android de Taller (APK de prueba) y la deja para descargar en la pestaña Actions.
+# Compila la app Android de Taller y la deja para descargar en la pestaña Actions.
+# El APK va firmado siempre con la misma clave (Secrets ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD),
+# así cada versión se instala encima de la anterior sin borrar los datos.
 # La página web no cambia: sigue saliendo del mismo index.html por GitHub Pages.
 name: APK Android
 
@@ -20,6 +22,9 @@ jobs:
     permissions:
       contents: write   # solo para adjuntar el APK a una release publicada
     timeout-minutes: 30
+    env:
+      # Los PR desde copias del repo (forks) no reciben los Secrets: ahí se compila con firma de prueba.
+      CON_CLAVE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -41,14 +46,44 @@ jobs:
       - name: Copiar la página a la app
         run: npm run android
 
+      - name: Una release necesita la clave fija
+        if: github.event_name == 'release' && env.CON_CLAVE != 'true'
+        run: |
+          echo "::error::Faltan los Secrets de la firma. No se publica un APK con firma de prueba."
+          exit 1
+
       - name: Compilar APK
+        if: env.CON_CLAVE == 'true'
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      # La clave solo existe en este paso: ni npm ni Gradle la reciben.
+      - name: Firmar APK
+        if: env.CON_CLAVE == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          HERRAMIENTAS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          CLAVE="$RUNNER_TEMP/taller.keystore"
+          trap 'rm -f "$CLAVE"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$CLAVE"
+          "$HERRAMIENTAS/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk alineado.apk
+          "$HERRAMIENTAS/apksigner" sign --ks "$CLAVE" --ks-key-alias taller --ks-pass env:KEYSTORE_PASSWORD --out Taller.apk alineado.apk
+          "$HERRAMIENTAS/apksigner" verify --print-certs Taller.apk
+          "$HERRAMIENTAS/aapt2" dump badging Taller.apk | head -1
+
+      - name: Compilar APK con firma de prueba
+        if: env.CON_CLAVE != 'true'
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-
-      - name: Nombrar el archivo
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Taller.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../Taller.apk
 
       - uses: actions/upload-artifact@v5
         with:
