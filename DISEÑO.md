@@ -65,6 +65,13 @@ Todo el movimiento va dentro de `@media (prefers-reduced-motion:no-preference)`.
 - En Android es adaptable: fondo y dibujo van separados, y cada teléfono recorta la forma (cuadrado redondeado, círculo u otra). El dibujo se mantiene dentro de la zona segura.
 - `icono.svg` es la versión cuadrada con bordes redondeados. Android usa `drawable/ic_launcher_foreground.xml`.
 
+## Ancho de pantalla
+
+- La página nunca se desliza hacia los lados. Tiene que caber desde 320 px de ancho y con la letra del sistema agrandada.
+- El diseño se acomoda al contenido, no a anchos fijos: los cuadros de totales pasan a ocupar la fila cuando el monto no cabe en la mitad, y el monto de una lista baja de línea.
+- Una tabla que no cabe se muestra apilada: cada fila es un bloque con sus datos hacia abajo.
+- Los nombres largos se cortan en varias líneas. Nunca se achica la letra del contenido para que quepa; solo la de la barra de abajo.
+
 ## Selección animada
 
 En los selectores de dos opciones ("Trabajo nuevo / Continuar trabajo", "Mañana / Tarde") y en los chips, el fondo de color se desliza hacia la opción elegida con `--ease-rebote`, en vez de saltar.
